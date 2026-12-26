@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="DompetKita" />
+  <meta name="theme-color" content="#059669" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>DompetKita — Keuangan Keluarga</title>
+  <style>
+    /* =========================================================================
+       THEME TOKENS (Zero external CDN — instant load on mobile)
+       ========================================================================= */
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-alt: #f8faf9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-soft: #eef2f0;
+      --primary: #059669;
+      --primary-fg: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --chart-1: #0284c7;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+      --chart-4: #db2777;
+      --chart-5: #ea580c;
+      --chart-6: #64748b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.14);
+      --shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.22);
+      --backdrop: rgba(15, 23, 42, 0.48);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1110;
+      --surface: #131c1a;
+      --surface-alt: #182320;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #24332f;
+      --border-soft: #1d2a26;
+      --primary: #10b981;
+      --primary-fg: #052e23;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --chart-1: #38bdf8;
+      --chart-2: #34d399;
+      --chart-3: #fbbf24;
+      --chart-4: #f472b6;
+      --chart-5: #fb923c;
+      --chart-6: #94a3b8;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.6);
+      --backdrop: rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input, select, a { font-family: inherit; touch-action: manipulation; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .min-w-0 { min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+
+    /* Layout Helpers */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 14px; }
+    @media (min-width: 640px) { .container { padding: 0 22px; } }
+    .main-wrap { padding-top: 14px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    @media (min-width: 640px) { .main-wrap { padding-top: 20px; padding-bottom: 52px; } }
+
+    .stack > * + * { margin-top: 14px; }
+    .stack-sm > * + * { margin-top: 10px; }
+    .stack-xs > * + * { margin-top: 6px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-start { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-lg-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-lg-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-lg-5 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    @media (min-width: 640px) {
+      .grid-2 { gap: 12px; }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .grid-kpi { gap: 14px; }
+      .only-mobile { display: none !important; }
+      .hide-mobile { display: initial; }
+      .flex-desktop { display: flex !important; }
+      .grid-desktop { display: grid !important; }
+    }
+    @media (max-width: 639px) {
+      .only-desktop { display: none !important; }
+      .flex-desktop { display: none !important; }
+      .grid-desktop { display: none !important; }
+    }
+    @media (min-width: 960px) {
+      .grid-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .grid-lg-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-lg-3 { grid-template-columns: 2fr 1fr; }
+      .grid-lg-5 { grid-template-columns: 2fr 3fr; }
+    }
+
+    /* Typography */
+    .h1 { font-size: 16px; font-weight: 700; margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
+    .h2 { font-size: 15px; font-weight: 700; margin: 0; line-height: 1.3; }
+    .h3 { font-size: 14px; font-weight: 600; margin: 0; line-height: 1.35; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13px; }
+    .text-base { font-size: 14px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .text-muted { color: var(--muted); }
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-danger { color: var(--danger); }
+    .text-primary { color: var(--primary); }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (min-width: 640px) { .card { padding: 18px; } }
+    .card-flush { padding: 0; overflow: hidden; }
+    .card-kpi { padding: 12px; }
+    @media (min-width: 640px) { .card-kpi { padding: 16px; } }
+    .kpi-val { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; }
+    @media (min-width: 640px) { .kpi-val { font-size: 20px; } }
+
+    .subcard {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    /* Chips */
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      line-height: 1.4;
+    }
+    .chip-success { background: color-mix(in srgb, var(--success) 13%, transparent); color: var(--success); }
+    .chip-warning { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); }
+    .chip-danger { background: color-mix(in srgb, var(--danger) 13%, transparent); color: var(--danger); }
+    .chip-primary { background: color-mix(in srgb, var(--primary) 13%, transparent); color: var(--primary); }
+    .chip-neutral { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--muted); }
+    .chip-suami { background: color-mix(in srgb, var(--chart-1) 14%, transparent); color: var(--chart-1); }
+    .chip-istri { background: color-mix(in srgb, var(--chart-4) 14%, transparent); color: var(--chart-4); }
+    .chip-bersama { background: color-mix(in srgb, var(--chart-2) 14%, transparent); color: var(--chart-2); }
+
+    .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+
+    /* Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .month-pill {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 10px; padding: 2px;
+    }
+    .month-label {
+      background: none; border: none; color: var(--text);
+      font-size: 12px; font-weight: 600; padding: 4px 6px; cursor: pointer; white-space: nowrap;
+    }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+      cursor: pointer; border: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.9s linear infinite; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      padding: 8px 13px; cursor: pointer; border: 1px solid transparent;
+      transition: opacity 0.15s, transform 0.1s, background 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); font-weight: 500; }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-icon {
+      background: transparent; border: none; color: var(--muted);
+      border-radius: 8px; min-width: 34px; min-height: 34px; padding: 6px;
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-icon:hover { background: color-mix(in srgb, var(--text) 7%, transparent); color: var(--text); }
+    .btn-link { background: none; border: none; color: var(--primary); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
+    .btn-link:hover { text-decoration: underline; }
+
+    /* Segmented */
+    .seg-wrap {
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px; padding: 3px;
+      display: inline-flex; gap: 2px;
+    }
+    .seg-wrap.full { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; text-align: center;
+    }
+    .seg-btn.active {
+      background: var(--surface); color: var(--text); font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+
+    /* Desktop Tabs */
+    .tab-bar { display: flex; gap: 4px; overflow-x: auto; margin-bottom: -1px; }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: none; border: none; border-bottom: 2px solid transparent;
+      color: var(--muted); padding: 10px 14px; font-size: 13px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -4px 18px rgba(0,0,0,0.08);
+    }
+    .bottom-nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); }
+    .bottom-nav-btn {
+      position: relative; background: none; border: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 8px 2px; min-height: 58px; font-size: 11px; font-weight: 500;
+      color: var(--muted); cursor: pointer;
+    }
+    .bottom-nav-btn.active { color: var(--primary); font-weight: 600; }
+    .bottom-nav-btn.active::before {
+      content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 28px; height: 2.5px; border-radius: 999px; background: var(--primary);
+    }
+    .bnav-badge {
+      position: absolute; top: 5px; right: calc(50% - 17px);
+      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+      background: var(--warning); color: #ffffff;
+      font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* FAB */
+    .fab-btn {
+      position: fixed; right: 16px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 44;
+      width: 52px; height: 52px; border-radius: 999px; border: none;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.36); cursor: pointer;
+    }
+    .fab-btn:active { transform: scale(0.92); }
+
+    /* Inputs */
+    .field-input {
+      width: 100%; background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; font-size: 13px; outline: none;
+    }
+    .field-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent); }
+    @media (max-width: 639px) { .field-input { font-size: 16px; min-height: 44px; padding: 10px 12px; } }
+    input[type="range"] { width: 100%; accent-color: var(--primary); min-height: 28px; }
+    .field-label { display: block; font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 4px; }
+
+    /* Progress bar */
+    .progress-track { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* Tables & Dividers */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+    th {
+      background: var(--surface-alt); color: var(--muted); font-weight: 600; font-size: 12px;
+      padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .divide > * + * { border-top: 1px solid var(--border-soft); }
+    .list-item { padding: 12px 14px; }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: var(--backdrop); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-panel {
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.18s ease;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .modal-body { padding: 16px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-soft); margin-top: 14px; }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 999px; background: var(--border); margin: 10px auto 2px; }
+    @media (max-width: 639px) {
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-panel {
+        max-width: 100% !important; max-height: 92dvh;
+        border-radius: 22px 22px 0 0; border-bottom: none;
+        padding-bottom: env(safe-area-inset-bottom);
+        animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: 22px; z-index: 80; display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none; width: calc(100% - 28px); max-width: 390px;
+    }
+    @media (max-width: 639px) { .toast-wrap { bottom: calc(74px + env(safe-area-inset-bottom)); } }
+    .toast-item {
+      pointer-events: auto; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 14px; box-shadow: var(--shadow-md);
+      font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      animation: slideUp 0.16s ease;
+    }
+
+    /* Loading Overlay */
+    .loading-box {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; padding: 64px 20px; text-align: center; color: var(--muted);
+    }
+    .spinner {
+      width: 30px; height: 30px; border-radius: 999px;
+      border: 3px solid var(--border); border-top-color: var(--primary);
+      animation: spin 0.8s linear infinite;
+    }
+
+    /* Tooltip */
+    .chart-tooltip {
+      position: fixed; pointer-events: none; z-index: 70;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 11px; font-size: 12px; box-shadow: var(--shadow-md); white-space: nowrap;
+    }
+
+    /* Print */
+    .print-only { display: none; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .card { box-shadow: none !important; break-inside: avoid; border-color: #cbd5e1 !important; }
+      .main-wrap { padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header no-print">
+    <div class="container">
+      <div class="header-top">
+        <!-- Brand + Status -->
+        <div class="row min-w-0">
+          <div class="brand-icon">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="row" style="gap:6px;">
+              <h1 class="h1 truncate">DompetKita</h1>
+              <button id="sync-status-btn" class="sync-pill chip-neutral only-desktop" title="Klik untuk sinkronkan dari Google Sheets">
+                <span class="dot" id="sync-dot" style="background: var(--primary);"></span>
+                <span id="sync-text">Memuat...</span>
+              </button>
+            </div>
+            <p class="text-xs text-muted truncate" id="brand-subtitle" style="margin:0;">Budi &amp; Siti</p>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="row shrink-0" style="gap:6px;">
+          <div class="month-pill">
+            <button id="prev-month-btn" class="btn-icon" style="min-width:28px;min-height:28px;padding:4px;" aria-label="Bulan sebelumnya">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="current-month-label" class="month-label tabular">Des 26</button>
+            <button id="next-month-btn" class="btn-icon" style="min-width:28px;min-height:28px;padding:4px;" aria-label="Bulan berikutnya">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="seg-wrap only-desktop" role="tablist">
+            <button class="seg-btn active" data-owner-filter="all">Gabungan</button>
+            <button class="seg-btn" data-owner-filter="suami" id="owner-btn-suami">Suami</button>
+            <button class="seg-btn" data-owner-filter="istri" id="owner-btn-istri">Istri</button>
+          </div>
+
+          <button id="refresh-btn" class="btn btn-secondary" style="padding:7px;min-width:36px;min-height:36px;" title="Sinkronkan dari Google Sheets" aria-label="Sinkronkan">
+            <svg id="refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+
+          <button id="header-add-btn" class="btn btn-primary only-desktop">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Catat
+          </button>
+
+          <button id="settings-btn" class="btn btn-secondary" style="padding:7px;min-width:36px;min-height:36px;" title="Pengaturan & Google Sheets" aria-label="Pengaturan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Row 2: Owner filter -->
+      <div class="only-mobile" style="padding-bottom:10px;">
+        <div class="seg-wrap full" role="tablist">
+          <button class="seg-btn active" data-owner-filter="all">Gabungan</button>
+          <button class="seg-btn" data-owner-filter="suami" id="owner-btn-suami-m">Suami</button>
+          <button class="seg-btn" data-owner-filter="istri" id="owner-btn-istri-m">Istri</button>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="tab-bar flex-desktop" aria-label="Menu utama">
+        <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="tab-btn" data-tab="transaksi">Transaksi</button>
+        <button class="tab-btn" data-tab="investasi">Investasi</button>
+        <button class="tab-btn" data-tab="laporan">Laporan</button>
+        <button class="tab-btn" data-tab="rekomendasi">Rekomendasi <span id="rec-badge" class="chip chip-warning hidden">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Print Header -->
+  <div class="print-only container" style="padding-top:14px;border-bottom:1px solid #cbd5e1;padding-bottom:8px;">
+    <h1 style="margin:0;font-size:20px;">Laporan Keuangan Keluarga — DompetKita</h1>
+    <p id="print-subtitle" style="margin:4px 0 0;font-size:12px;color:#475569;"></p>
+  </div>
+
+  <!-- Main -->
+  <main class="container main-wrap">
+    <div id="loading-screen" class="loading-box hidden">
+      <div class="spinner"></div>
+      <div class="text-sm font-medium">Menyinkronkan data dari Google Sheets...</div>
+    </div>
+    <div id="view-dashboard" class="stack"></div>
+    <div id="view-transaksi" class="stack hidden"></div>
+    <div id="view-investasi" class="stack hidden"></div>
+    <div id="view-laporan" class="stack hidden"></div>
+    <div id="view-rekomendasi" class="stack hidden"></div>
+  </main>
+
+  <!-- Mobile FAB -->
+  <button id="fab-btn" class="fab-btn only-mobile no-print" title="Catat Transaksi" aria-label="Catat Transaksi">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+  </button>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="bottom-nav only-mobile no-print" aria-label="Menu bawah">
+    <div class="bottom-nav-grid">
+      <button class="bottom-nav-btn active" data-tab="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="transaksi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+        <span>Transaksi</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="investasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span>Investasi</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="laporan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+        <span>Laporan</span>
+      </button>
+      <button class="bottom-nav-btn" data-tab="rekomendasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+        <span>Saran</span>
+        <span id="rec-badge-mobile" class="bnav-badge hidden">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-wrap no-print"></div>
+  <div id="svg-tooltip" class="chart-tooltip hidden"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // Standalone PWA connecting directly to Google Sheets JSON API (zero iframe cookie bug!)
+    // No private URL stored in public repo — configured privately via #api=... link or Settings
+    const DEFAULT_API_URL = '';
+    const API_URL_KEY = 'dompetkita_api_url_v1';
+    const STORAGE_KEY = 'dompetkita_pwa_cache_v1';
+    const THEME_KEY = 'dompetkita_theme_v1';
+    const DEFAULT_MONTH = '2026-12';
+    let deferredInstallPrompt = null;
+
+    (function loadApiFromHash() {
+      try {
+        const h = window.location.hash || '';
+        if (h.startsWith('#api=')) {
+          const raw = decodeURIComponent(h.slice(5)).trim();
+          if (raw.startsWith('https://script.google.com/macros/s/')) {
+            localStorage.setItem(API_URL_KEY, raw);
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+          }
+        }
+      } catch (e) {}
+    })();
+
+    function getApiUrl() {
+      try {
+        const saved = (localStorage.getItem(API_URL_KEY) || '').trim();
+        return saved || DEFAULT_API_URL;
+      } catch (e) {
+        return DEFAULT_API_URL;
+      }
+    }
+    const IS_GAS = true;
+
+    const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const MONTH_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const INCOME_CATEGORIES = ['Gaji Suami','Gaji Istri','Bonus & THR','Usaha Sampingan','Dividen & Bunga','Pendapatan Lainnya'];
+    const EXPENSE_CATEGORIES = [
+      { name: 'Tempat Tinggal & Cicilan', type: 'need' },
+      { name: 'Makan & Belanja Dapur', type: 'need' },
+      { name: 'Utilitas & Internet', type: 'need' },
+      { name: 'Transportasi', type: 'need' },
+      { name: 'Pendidikan Anak', type: 'need' },
+      { name: 'Kesehatan & Asuransi', type: 'need' },
+      { name: 'Orang Tua & Sedekah', type: 'need' },
+      { name: 'Belanja Rumah Tangga', type: 'want' },
+      { name: 'Hiburan & Gaya Hidup', type: 'want' },
+      { name: 'Pengeluaran Lainnya', type: 'want' }
+    ];
+    const EXPENSE_TYPE_MAP = Object.fromEntries(EXPENSE_CATEGORIES.map(c => [c.name, c.type]));
+    const PAYMENT_METHODS = ['BCA','Mandiri','QRIS / E-Wallet','Kartu Kredit','Tunai','Autodebet'];
+    const ASSET_CLASSES = [
+      { id: 'Saham', label: 'Saham / IDX', colorVar: '--chart-1', idealPct: 30, liquid: false },
+      { id: 'Reksa Dana', label: 'Reksa Dana', colorVar: '--chart-2', idealPct: 25, liquid: false },
+      { id: 'SBN / Obligasi', label: 'SBN / Obligasi', colorVar: '--chart-3', idealPct: 20, liquid: false },
+      { id: 'Emas', label: 'Emas', colorVar: '--chart-4', idealPct: 10, liquid: false },
+      { id: 'Deposito & Kas', label: 'Deposito & Kas', colorVar: '--chart-5', idealPct: 15, liquid: true },
+      { id: 'Kripto / Lainnya', label: 'Kripto / Lainnya', colorVar: '--chart-6', idealPct: 0, liquid: false }
+    ];
+    const ASSET_CLASS_MAP = Object.fromEntries(ASSET_CLASSES.map(a => [a.id, a]));
+    const CHART_VARS = ['--chart-1','--chart-2','--chart-3','--chart-4','--chart-5','--chart-6'];
+
+    // Apply initial theme
+    (function initTheme() {
+      let saved = '';
+      try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) {}
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+
+    // =========================================================================
+    // STATE & GOOGLE SHEETS SYNC BRIDGE
+    // =========================================================================
+    function createEmptyState() {
+      return {
+        settings: { husbandName: 'Budi', wifeName: 'Siti', savingsTargetPct: 25, emergencyMonthsTarget: 6 },
+        budgets: {
+          'Tempat Tinggal & Cicilan': 5200000, 'Makan & Belanja Dapur': 4500000,
+          'Utilitas & Internet': 1150000, 'Transportasi': 1400000,
+          'Pendidikan Anak': 2200000, 'Kesehatan & Asuransi': 1500000,
+          'Orang Tua & Sedekah': 1800000, 'Belanja Rumah Tangga': 1200000,
+          'Hiburan & Gaya Hidup': 1800000, 'Pengeluaran Lainnya': 750000
+        },
+        transactions: [],
+        investments: [],
+        checkedRecs: {},
+        sheetUrl: '',
+        activeEmail: '',
+        ui: { reportMode: 'monthly', simMonthly: 4500000, simRate: 9, simYears: 10 }
+      };
+    }
+
+    function createLocalDemoState() {
+      const s = createEmptyState();
+      s.transactions = [
+        { id:'tx_1', date:'2026-12-01', type:'income', category:'Gaji Suami', desc:'Gaji Pokok Desember — Budi', amount:14800000, owner:'suami', method:'BCA', note:'' },
+        { id:'tx_2', date:'2026-12-02', type:'income', category:'Gaji Istri', desc:'Gaji Pokok Desember — Siti', amount:9800000, owner:'istri', method:'Mandiri', note:'' },
+        { id:'tx_3', date:'2026-12-15', type:'income', category:'Bonus & THR', desc:'Bonus Akhir Tahun', amount:4500000, owner:'suami', method:'BCA', note:'' },
+        { id:'tx_4', date:'2026-12-03', type:'expense', category:'Tempat Tinggal & Cicilan', desc:'Cicilan KPR Rumah', amount:5200000, owner:'bersama', method:'Autodebet', note:'' },
+        { id:'tx_5', date:'2026-12-04', type:'expense', category:'Makan & Belanja Dapur', desc:'Belanja bulanan supermarket', amount:3850000, owner:'istri', method:'BCA', note:'' },
+        { id:'tx_6', date:'2026-12-06', type:'expense', category:'Utilitas & Internet', desc:'Listrik, PDAM & WiFi', amount:1120000, owner:'suami', method:'Autodebet', note:'' },
+        { id:'tx_7', date:'2026-12-10', type:'expense', category:'Pendidikan Anak', desc:'SPP Sekolah', amount:2200000, owner:'bersama', method:'BCA', note:'' },
+        { id:'tx_8', date:'2026-12-24', type:'expense', category:'Hiburan & Gaya Hidup', desc:'Liburan akhir tahun', amount:2850000, owner:'bersama', method:'Kartu Kredit', note:'' },
+        { id:'tx_9', date:'2026-11-01', type:'income', category:'Gaji Suami', desc:'Gaji November — Budi', amount:14800000, owner:'suami', method:'BCA', note:'' },
+        { id:'tx_10', date:'2026-11-02', type:'income', category:'Gaji Istri', desc:'Gaji November — Siti', amount:9800000, owner:'istri', method:'Mandiri', note:'' },
+        { id:'tx_11', date:'2026-11-03', type:'expense', category:'Tempat Tinggal & Cicilan', desc:'Cicilan KPR Rumah', amount:5200000, owner:'bersama', method:'Autodebet', note:'' },
+        { id:'tx_12', date:'2026-11-05', type:'expense', category:'Makan & Belanja Dapur', desc:'Belanja dapur November', amount:4200000, owner:'istri', method:'BCA', note:'' }
+      ];
+      s.investments = [
+        { id:'inv_1', name:'BBCA — Bank Central Asia', category:'Saham', owner:'suami', units:2000, avgPrice:9250, currentPrice:10350, note:'Core blue-chip' },
+        { id:'inv_2', name:'SBN Ritel ORI026', category:'SBN / Obligasi', owner:'bersama', units:30, avgPrice:1000000, currentPrice:1000000, note:'Kupon tetap' },
+        { id:'inv_3', name:'Emas Batangan Antam', category:'Emas', owner:'istri', units:20, avgPrice:1185000, currentPrice:1540000, note:'Lindung nilai' },
+        { id:'inv_4', name:'Deposito Bank Jago', category:'Deposito & Kas', owner:'bersama', units:1, avgPrice:48000000, currentPrice:49200000, note:'Dana darurat' }
+      ];
+      return s;
+    }
+
+    let state = createEmptyState();
+    let ui = {
+      activeTab: 'dashboard',
+      currentMonth: DEFAULT_MONTH,
+      ownerFilter: 'all',
+      txSearch: '',
+      txTypeFilter: 'all',
+      txCategoryFilter: 'all',
+      txFilterOpen: false,
+      invClassFilter: 'all'
+    };
+
+    function setSyncStatus(mode, text) {
+      const btn = document.getElementById('sync-status-btn');
+      const dot = document.getElementById('sync-dot');
+      const lbl = document.getElementById('sync-text');
+      const icon = document.getElementById('refresh-icon');
+      if (lbl) lbl.textContent = text;
+      if (btn) {
+        btn.className = 'sync-pill only-desktop ' + (mode === 'error' ? 'chip-danger' : mode === 'syncing' ? 'chip-warning' : 'chip-success');
+      }
+      if (dot) dot.style.background = mode === 'error' ? 'var(--danger)' : mode === 'syncing' ? 'var(--warning)' : 'var(--success)';
+      if (icon) icon.classList.toggle('spin', mode === 'syncing');
+    }
+
+    function saveLocalCache() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function mapActionPayload(fnName, args) {
+      if (fnName === 'deleteTransaction' || fnName === 'deleteInvestment') return { id: args };
+      if (fnName === 'toggleRecommendation') return { recId: args[0], checked: args[1] };
+      return args || {};
+    }
+
+    async function callGas(fnName, args, onOk, onErr) {
+      saveLocalCache();
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        setSyncStatus('ok', 'Mode Lokal');
+        if (onOk) onOk(null);
+        return;
+      }
+      setSyncStatus('syncing', 'Menyimpan...');
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: fnName, payload: mapActionPayload(fnName, args) })
+        });
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); } catch (pe) {
+          throw new Error('Server belum diperbarui ke API v2 (update Kode.gs & deployment Versi baru).');
+        }
+        if (!json.ok) throw new Error(json.error || 'Gagal menyimpan ke Google Sheets');
+        setSyncStatus('ok', 'Google Sheets');
+        if (onOk) onOk(json.result);
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : String(err);
+        setSyncStatus('error', navigator.onLine ? 'Gagal Sync' : 'Offline');
+        showToast(navigator.onLine ? ('Gagal sync: ' + msg) : 'Sedang offline — tersimpan sementara di HP', 'error');
+        if (onErr) onErr(err);
+      }
+    }
+
+    function applyServerData(data) {
+      if (!data) return;
+      state = {
+        ...createEmptyState(),
+        ...data,
+        settings: { ...createEmptyState().settings, ...(data.settings || {}) },
+        budgets: { ...createEmptyState().budgets, ...(data.budgets || {}) },
+        transactions: Array.isArray(data.transactions) ? data.transactions : [],
+        investments: Array.isArray(data.investments) ? data.investments : [],
+        checkedRecs: data.checkedRecs || {},
+        ui: state.ui
+      };
+      saveLocalCache();
+      renderAll();
+    }
+
+    async function syncFromCloud(showMsg = false) {
+      // Load local cache instantly so app opens fast (0ms)
+      let hadCache = false;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = { ...createEmptyState(), ...JSON.parse(raw) };
+          hadCache = true;
+          document.getElementById('loading-screen').classList.add('hidden');
+          renderAll();
+        }
+      } catch (e) {}
+
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        if (!hadCache) state = createLocalDemoState();
+        document.getElementById('loading-screen').classList.add('hidden');
+        setSyncStatus('ok', 'Mode Lokal');
+        renderAll();
+        return;
+      }
+
+      setSyncStatus('syncing', 'Sinkron...');
+      try {
+        const sep = apiUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${apiUrl}${sep}action=getAll&t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        const text = await res.text();
+        let json;
+        try { json = JSON.parse(text); } catch (pe) {
+          throw new Error('Perbarui Kode.gs ke API v2 & Deploy Versi baru.');
+        }
+        if (!json.ok) throw new Error(json.error || 'Gagal memuat data Google Sheets');
+        document.getElementById('loading-screen').classList.add('hidden');
+        applyServerData(json.data);
+        setSyncStatus('ok', 'Google Sheets');
+        if (showMsg) showToast('Data terbaru berhasil disinkronkan');
+      } catch (err) {
+        document.getElementById('loading-screen').classList.add('hidden');
+        if (!hadCache) state = createLocalDemoState();
+        setSyncStatus('error', navigator.onLine ? 'Gagal Sync' : 'Offline');
+        renderAll();
+        showToast(navigator.onLine ? ((err && err.message) || 'Gagal memuat Google Sheets') : 'Mode offline — menampilkan data tersimpan', 'error');
+      }
+    }
+
+    // Register Service Worker & Capture Install Prompt
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('install-pwa-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      showToast('DompetKita berhasil dipasang di layar utama!');
+    });
+
+    // =========================================================================
+    // FORMATTERS & COMPUTATIONS
+    // =========================================================================
+    function formatIDR(val, showSign = false) {
+      const num = Math.round(Number(val) || 0);
+      const str = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      if (num < 0) return `-Rp ${str}`;
+      if (showSign && num > 0) return `+Rp ${str}`;
+      return `Rp ${str}`;
+    }
+    function formatCompactIDR(val) {
+      const num = Number(val) || 0;
+      const sign = num < 0 ? '-' : '';
+      const abs = Math.abs(num);
+      if (abs >= 1e9) return `${sign}Rp ${(abs / 1e9).toFixed(1).replace('.', ',')} M`;
+      if (abs >= 1e6) return `${sign}Rp ${(abs / 1e6).toFixed(1).replace('.', ',')} jt`;
+      if (abs >= 1e3) return `${sign}Rp ${Math.round(abs / 1e3)} rb`;
+      return `${sign}Rp ${Math.round(abs)}`;
+    }
+    function formatPct(val, showSign = false) {
+      const num = Number(val) || 0;
+      const f = Math.abs(num).toFixed(1).replace('.', ',');
+      if (num < 0) return `-${f}%`;
+      if (showSign && num > 0) return `+${f}%`;
+      return `${f}%`;
+    }
+    function monthLabel(ym) { const [y, m] = ym.split('-').map(Number); return `${MONTH_NAMES[m - 1]} ${y}`; }
+    function monthShortLabel(ym) { const [y, m] = ym.split('-').map(Number); return `${MONTH_SHORT[m - 1]} ${String(y).slice(2)}`; }
+    function shiftMonth(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+    function getLastNMonths(endYm, n = 6) {
+      const arr = [];
+      for (let i = n - 1; i >= 0; i--) arr.push(shiftMonth(endYm, -i));
+      return arr;
+    }
+    function formatDateID(ds) {
+      if (!ds) return '-';
+      const [y, m, d] = ds.split('-').map(Number);
+      return `${d} ${MONTH_SHORT[m - 1]} ${y}`;
+    }
+    function ownerShort(o) { return o === 'suami' ? state.settings.husbandName : o === 'istri' ? state.settings.wifeName : 'Bersama'; }
+    function ownerChipClass(o) { return o === 'suami' ? 'chip-suami' : o === 'istri' ? 'chip-istri' : 'chip-bersama'; }
+    function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function filterOwner(item, of = ui.ownerFilter) { return of === 'all' || item.owner === of || item.owner === 'bersama'; }
+    function getTxMonth(ym, of = ui.ownerFilter) { return state.transactions.filter(t => String(t.date).startsWith(ym) && filterOwner(t, of)); }
+    function sumTx(list, type) { return list.filter(t => t.type === type).reduce((s, t) => s + (Number(t.amount) || 0), 0); }
+
+    function getPortfolio(of = ui.ownerFilter) {
+      const items = state.investments.filter(i => filterOwner(i, of));
+      let totalCost = 0, totalValue = 0, liquidValue = 0;
+      const byClass = {};
+      ASSET_CLASSES.forEach(a => { byClass[a.id] = { ...a, cost: 0, value: 0, count: 0 }; });
+      items.forEach(inv => {
+        const c = Number(inv.units) * Number(inv.avgPrice);
+        const v = Number(inv.units) * Number(inv.currentPrice);
+        totalCost += c; totalValue += v;
+        if (ASSET_CLASS_MAP[inv.category]?.liquid) liquidValue += v;
+        if (!byClass[inv.category]) byClass[inv.category] = { id: inv.category, label: inv.category, colorVar: '--chart-6', idealPct: 0, cost: 0, value: 0, count: 0 };
+        byClass[inv.category].cost += c; byClass[inv.category].value += v; byClass[inv.category].count++;
+      });
+      const gain = totalValue - totalCost;
+      const gainPct = totalCost > 0 ? (gain / totalCost) * 100 : 0;
+      return { items, totalCost, totalValue, liquidValue, gain, gainPct, byClass, classList: Object.values(byClass).filter(c => c.value > 0) };
+    }
+
+    function getMonthSummary(ym, of = ui.ownerFilter) {
+      const list = getTxMonth(ym, of);
+      const income = sumTx(list, 'income');
+      const expense = sumTx(list, 'expense');
+      const net = income - expense;
+      const savingsRate = income > 0 ? (net / income) * 100 : 0;
+      const needs = list.filter(t => t.type === 'expense' && EXPENSE_TYPE_MAP[t.category] === 'need').reduce((s, t) => s + t.amount, 0);
+      const wants = list.filter(t => t.type === 'expense' && EXPENSE_TYPE_MAP[t.category] !== 'need').reduce((s, t) => s + t.amount, 0);
+      const catExpense = {}, catIncome = {};
+      list.forEach(t => {
+        if (t.type === 'expense') catExpense[t.category] = (catExpense[t.category] || 0) + t.amount;
+        else catIncome[t.category] = (catIncome[t.category] || 0) + t.amount;
+      });
+      const allM = getTxMonth(ym, 'all');
+      const split = {
+        suamiInc: allM.filter(t => t.type==='income' && t.owner==='suami').reduce((s,t)=>s+t.amount,0),
+        istriInc: allM.filter(t => t.type==='income' && t.owner==='istri').reduce((s,t)=>s+t.amount,0),
+        sharedInc: allM.filter(t => t.type==='income' && t.owner==='bersama').reduce((s,t)=>s+t.amount,0),
+        suamiExp: allM.filter(t => t.type==='expense' && t.owner==='suami').reduce((s,t)=>s+t.amount,0),
+        istriExp: allM.filter(t => t.type==='expense' && t.owner==='istri').reduce((s,t)=>s+t.amount,0),
+        sharedExp: allM.filter(t => t.type==='expense' && t.owner==='bersama').reduce((s,t)=>s+t.amount,0)
+      };
+      return { ym, list, income, expense, net, savingsRate, needs, wants, catExpense, catIncome, split };
+    }
+
+    function analyzeFinances(ym) {
+      const cur = getMonthSummary(ym, 'all');
+      const prevs = getLastNMonths(shiftMonth(ym, -1), 3).map(m => getMonthSummary(m, 'all')).filter(s => s.expense > 0 || s.income > 0);
+      const avgExpense = prevs.length ? prevs.reduce((s, x) => s + x.expense, 0) / prevs.length : (cur.expense || 15000000);
+      const pf = getPortfolio('all');
+      const tSave = Number(state.settings.savingsTargetPct) || 25;
+      const tEm = Number(state.settings.emergencyMonthsTarget) || 6;
+      const emMonths = avgExpense > 0 ? pf.liquidValue / avgExpense : 0;
+      const needsPct = cur.income > 0 ? (cur.needs / cur.income) * 100 : 0;
+      const wantsPct = cur.income > 0 ? (cur.wants / cur.income) * 100 : 0;
+      const savingsPct = cur.income > 0 ? (cur.net / cur.income) * 100 : 0;
+
+      const sScore = Math.max(0, Math.min(25, Math.round((Math.max(0, savingsPct) / tSave) * 25)));
+      const eScore = Math.max(0, Math.min(25, Math.round((emMonths / tEm) * 25)));
+      const overBudgets = [];
+      Object.entries(state.budgets).forEach(([cat, limit]) => {
+        const spent = cur.catExpense[cat] || 0;
+        if (limit > 0 && spent > limit) overBudgets.push({ cat, spent, limit, diff: spent - limit, pct: (spent / limit) * 100 });
+      });
+      overBudgets.sort((a, b) => b.diff - a.diff);
+      const bScore = Math.max(0, 20 - overBudgets.length * 5);
+      const activeClasses = pf.classList.length;
+      const maxShare = pf.totalValue > 0 ? Math.max(...pf.classList.map(c => (c.value / pf.totalValue) * 100)) : 100;
+      let pScore = 0;
+      if (pf.totalValue > 0) pScore = Math.round(Math.min(20, Math.min(10, activeClasses * 2.5) + (maxShare <= 45 ? 6 : maxShare <= 60 ? 4 : 2) + (pf.gainPct >= 5 ? 4 : pf.gainPct >= 0 ? 3 : 1)));
+      const cScore = (cur.split.suamiInc > 0 && cur.split.istriInc > 0) ? 10 : (cur.split.suamiInc + cur.split.istriInc > 0 ? 7 : 5);
+      const totalScore = Math.min(100, sScore + eScore + bScore + pScore + cScore);
+      const grade = totalScore >= 85 ? { label: 'Sangat Sehat', colorVar: '--success' }
+        : totalScore >= 70 ? { label: 'Sehat', colorVar: '--primary' }
+        : totalScore >= 50 ? { label: 'Perlu Perhatian', colorVar: '--warning' }
+        : { label: 'Kritis', colorVar: '--danger' };
+
+      const recs = [];
+      overBudgets.slice(0, 3).forEach(ob => recs.push({
+        id: `budget_${ym}_${ob.cat}`, priority: ob.pct >= 120 ? 'high' : 'medium', category: 'Anggaran',
+        title: `Pos "${ob.cat}" lewat ${formatPct(ob.pct - 100)}`,
+        detail: `Tercatat ${formatIDR(ob.spent)} dari batas ${formatIDR(ob.limit)} (lebih ${formatIDR(ob.diff)}).`,
+        action: `Target hemat ${formatIDR(ob.diff)} bulan depan`
+      }));
+      if (emMonths < tEm) {
+        const shortfall = Math.max(0, tEm * avgExpense - pf.liquidValue);
+        recs.push({
+          id: `em_fund_${ym}`, priority: emMonths < 3 ? 'high' : 'medium', category: 'Dana Darurat',
+          title: `Dana darurat baru ${emMonths.toFixed(1).replace('.', ',')} bulan`,
+          detail: `Target minimal ${tEm} bulan (${formatIDR(tEm * avgExpense)}). Aset likuid saat ini ${formatIDR(pf.liquidValue)}.`,
+          action: `Sisihkan ±${formatIDR(Math.round(shortfall / 12))}/bln ke Deposito`
+        });
+      } else {
+        recs.push({
+          id: `em_ok_${ym}`, priority: 'good', category: 'Dana Darurat',
+          title: `Dana darurat aman (${emMonths.toFixed(1).replace('.', ',')} bln)`,
+          detail: `Aset likuid ${formatIDR(pf.liquidValue)} sudah melampaui target ${tEm} bulan.`,
+          action: 'Alihkan surplus ke investasi produktif'
+        });
+      }
+      if (cur.income > 0 && savingsPct < tSave) {
+        const gap = Math.round(((tSave - savingsPct) / 100) * cur.income);
+        recs.push({
+          id: `savings_${ym}`, priority: savingsPct < 10 ? 'high' : 'medium', category: 'Arus Kas',
+          title: `Rasio tabungan ${formatPct(savingsPct)} di bawah target ${tSave}%`,
+          detail: `Perlu tambahan surplus sekitar ${formatIDR(gap)}/bulan.`,
+          action: `Sisihkan otomatis ${formatIDR(gap)}/bln`
+        });
+      } else if (cur.income > 0) {
+        recs.push({
+          id: `savings_ok_${ym}`, priority: 'good', category: 'Arus Kas',
+          title: `Rasio tabungan sangat baik (${formatPct(savingsPct)})`,
+          detail: `Surplus ${formatIDR(cur.net)} melampaui target ${tSave}%.`,
+          action: `Investasikan ${formatIDR(Math.round(cur.net * 0.7))}`
+        });
+      }
+      if (prevs.length >= 2 && cur.expense > avgExpense * 1.12) {
+        recs.push({
+          id: `spike_${ym}`, priority: 'medium', category: 'Tren',
+          title: `Pengeluaran naik ${formatPct(((cur.expense - avgExpense) / avgExpense) * 100)} vs rata-rata`,
+          detail: `Belanja ${formatIDR(cur.expense)} vs rata-rata 3 bln ${formatIDR(avgExpense)}.`,
+          action: 'Evaluasi 3 pengeluaran terbesar'
+        });
+      }
+      const loser = pf.items.find(i => i.units * i.avgPrice > 0 && ((i.currentPrice - i.avgPrice) / i.avgPrice) * 100 <= -10);
+      if (loser) {
+        recs.push({
+          id: `inv_loss_${loser.id}`, priority: 'medium', category: 'Portofolio',
+          title: `Evaluasi "${loser.name}" (${formatPct(((loser.currentPrice - loser.avgPrice) / loser.avgPrice) * 100)})`,
+          detail: `Harga kini ${formatIDR(loser.currentPrice)} di bawah modal rata-rata ${formatIDR(loser.avgPrice)}.`,
+          action: 'Cek ulang fundamental & tujuan'
+        });
+      }
+      if (pf.totalValue > 0 && activeClasses >= 4) {
+        recs.push({
+          id: `inv_div_ok`, priority: 'good', category: 'Diversifikasi',
+          title: `Portofolio tersebar di ${activeClasses} kelas aset`,
+          detail: `Total imbal hasil ${formatPct(pf.gainPct, true)} (${formatIDR(pf.gain, true)}).`,
+          action: 'Update harga pasar tiap akhir bulan'
+        });
+      }
+      const rank = { high: 0, medium: 1, good: 2 };
+      recs.sort((a, b) => rank[a.priority] - rank[b.priority]);
+      return {
+        cur, avgExpense, pf, emMonths, tEm, tSave, needsPct, wantsPct, savingsPct, totalScore, grade,
+        pillars: [
+          { label: 'Arus Kas & Tabungan', score: sScore, max: 25, colorVar: '--chart-1' },
+          { label: 'Dana Darurat', score: eScore, max: 25, colorVar: '--chart-2' },
+          { label: 'Disiplin Anggaran', score: bScore, max: 20, colorVar: '--chart-3' },
+          { label: 'Portofolio & Return', score: pScore, max: 20, colorVar: '--chart-4' },
+          { label: 'Kolaborasi Pasangan', score: cScore, max: 10, colorVar: '--chart-5' }
+        ],
+        recs,
+        actionNeededCount: recs.filter(r => r.priority !== 'good' && !state.checkedRecs[r.id]).length
+      };
+    }
+
+    // =========================================================================
+    // SVG CHARTS
+    // =========================================================================
+    function buildCashflowChart(months) {
+      const data = months.map(ym => { const s = getMonthSummary(ym, ui.ownerFilter); return { ym, label: monthShortLabel(ym), inc: s.income, exp: s.expense, net: s.net }; });
+      const maxVal = Math.max(1000000, ...data.map(d => Math.max(d.inc, d.exp))) * 1.15;
+      const W = 600, H = 230, pL = 56, pR = 14, pT = 16, pB = 32;
+      const pW = W - pL - pR, pH = H - pT - pB, step = pW / data.length, bW = Math.min(22, step * 0.3);
+      let grid = '', bars = '', pts = [];
+      for (let i = 0; i <= 4; i++) {
+        const f = i / 4, y = pT + pH - f * pH;
+        grid += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${i ? '3,4' : ''}" /><text x="${pL - 6}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="12">${formatCompactIDR(maxVal * f).replace('Rp ','')}</text>`;
+      }
+      data.forEach((d, i) => {
+        const cx = pL + step * i + step / 2;
+        const iH = (d.inc / maxVal) * pH, eH = (d.exp / maxVal) * pH;
+        pts.push(`${cx},${pT + pH - (Math.max(0, d.net) / maxVal) * pH}`);
+        const act = d.ym === ui.currentMonth;
+        bars += `<g class="chart-hover" data-ym="${d.ym}" data-tip="${esc(JSON.stringify({ t: monthLabel(d.ym), inc: formatIDR(d.inc), exp: formatIDR(d.exp), net: formatIDR(d.net, true) }))}" style="cursor:pointer;">
+          ${act ? `<rect x="${cx - step * 0.44}" y="${pT - 4}" width="${step * 0.88}" height="${pH + 8}" rx="8" fill="var(--primary)" fill-opacity="0.07"/>` : ''}
+          <rect x="${cx - bW - 2}" y="${pT + pH - iH}" width="${bW}" height="${Math.max(2, iH)}" rx="4" fill="var(--chart-2)" opacity="${act ? 1 : 0.82}"/>
+          <rect x="${cx + 2}" y="${pT + pH - eH}" width="${bW}" height="${Math.max(2, eH)}" rx="4" fill="var(--chart-5)" opacity="${act ? 1 : 0.82}"/>
+          <text x="${cx}" y="${H - 9}" text-anchor="middle" fill="${act ? 'var(--text)' : 'var(--muted)'}" font-weight="${act ? '700' : '400'}" font-size="12">${d.label}</text>
+        </g>`;
+      });
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${grid}${bars}<polyline points="${pts.join(' ')}" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linejoin="round"/>${pts.map(p => { const [x,y] = p.split(','); return `<circle cx="${x}" cy="${y}" r="3.5" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>`; }).join('')}</svg>`;
+    }
+
+    function buildDonut(segs, label, valText) {
+      const total = segs.reduce((s, x) => s + x.value, 0);
+      const R = 64, C = 2 * Math.PI * R;
+      if (total <= 0) return `<svg viewBox="0 0 170 170" style="width:158px;height:158px;margin:0 auto;display:block;"><circle cx="85" cy="85" r="${R}" fill="none" stroke="var(--border)" stroke-width="18"/><text x="85" y="88" text-anchor="middle" fill="var(--muted)" font-size="12">Belum ada data</text></svg>`;
+      let off = 0;
+      const arcs = segs.map(s => {
+        const len = (s.value / total) * C;
+        const dash = `${Math.max(0, len - (segs.length > 1 ? 2 : 0))} ${C}`;
+        const cur = -off; off += len;
+        return `<circle cx="85" cy="85" r="${R}" fill="none" stroke="var(${s.colorVar})" stroke-width="18" stroke-dasharray="${dash}" stroke-dashoffset="${cur}" transform="rotate(-90 85 85)"/>`;
+      }).join('');
+      return `<svg viewBox="0 0 170 170" style="width:158px;height:158px;margin:0 auto;display:block;">${arcs}<text x="85" y="80" text-anchor="middle" fill="var(--muted)" font-size="12">${esc(label)}</text><text x="85" y="99" text-anchor="middle" fill="var(--text)" font-size="14" font-weight="700">${esc(valText)}</text></svg>`;
+    }
+
+    function buildScoreGauge(score, colorVar, label) {
+      const R = 56, C = 2 * Math.PI * R;
+      const dash = `${(Math.max(0, Math.min(100, score)) / 100) * C} ${C}`;
+      return `<svg viewBox="0 0 144 144" style="width:140px;height:140px;margin:0 auto;display:block;"><circle cx="72" cy="72" r="${R}" fill="none" stroke="var(--border)" stroke-width="11"/><circle cx="72" cy="72" r="${R}" fill="none" stroke="var(${colorVar})" stroke-width="11" stroke-linecap="round" stroke-dasharray="${dash}" transform="rotate(-90 72 72)"/><text x="72" y="70" text-anchor="middle" fill="var(--text)" font-size="26" font-weight="700">${score}</text><text x="72" y="88" text-anchor="middle" fill="var(--muted)" font-size="12">/ 100</text><text x="72" y="106" text-anchor="middle" fill="var(${colorVar})" font-size="12" font-weight="600">${esc(label)}</text></svg>`;
+    }
+
+    function buildProjection(initVal, monthly, ratePct, years) {
+      const r = ratePct / 100 / 12;
+      let bal = initVal, pri = initVal;
+      const pts = [{ y: 0, bal, pri }];
+      for (let y = 1; y <= years; y++) {
+        for (let m = 0; m < 12; m++) { bal = bal * (1 + r) + monthly; pri += monthly; }
+        pts.push({ y, bal, pri });
+      }
+      const maxV = Math.max(1000000, bal) * 1.12;
+      const W = 520, H = 180, pL = 56, pR = 14, pT = 14, pB = 26;
+      const pW = W - pL - pR, pH = H - pT - pB;
+      const xp = i => pL + (i / years) * pW, yp = v => pT + pH - (v / maxV) * pH;
+      const bl = pts.map((p, i) => `${xp(i)},${yp(p.bal)}`).join(' ');
+      const pl = pts.map((p, i) => `${xp(i)},${yp(p.pri)}`).join(' ');
+      let grid = '';
+      for (let i = 0; i <= 3; i++) {
+        const f = i / 3, y = pT + pH - f * pH;
+        grid += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="var(--border)" stroke-dasharray="${i ? '3,4' : ''}"/><text x="${pL - 6}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="12">${formatCompactIDR(maxV * f).replace('Rp ','')}</text>`;
+      }
+      return {
+        finalVal: bal, finalGain: bal - pri,
+        svg: `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${grid}<polygon points="${pL},${pT + pH} ${bl} ${xp(years)},${pT + pH}" fill="var(--chart-2)" fill-opacity="0.15"/><polyline points="${pl}" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4,4"/><polyline points="${bl}" fill="none" stroke="var(--chart-2)" stroke-width="2.5"/><text x="${pL}" y="${H - 5}" fill="var(--muted)" font-size="12">Thn 0</text><text x="${xp(years)}" y="${H - 5}" text-anchor="end" fill="var(--muted)" font-size="12">Thn ${years}</text></svg>`
+      };
+    }
+
+    // =========================================================================
+    // RENDER VIEWS
+    // =========================================================================
+    function renderDashboard() {
+      const el = document.getElementById('view-dashboard');
+      const cur = getMonthSummary(ui.currentMonth, ui.ownerFilter);
+      const prev = getMonthSummary(shiftMonth(ui.currentMonth, -1), ui.ownerFilter);
+      const pf = getPortfolio(ui.ownerFilter);
+      const a = analyzeFinances(ui.currentMonth);
+      const dTxt = (n, p) => p <= 0 ? (n > 0 ? 'Baru' : '0%') : formatPct(((n - p) / p) * 100, true);
+      const expEntries = Object.entries(cur.catExpense).sort((x, y) => y[1] - x[1]);
+      const donut = expEntries.slice(0, 5).map(([k, v], i) => ({ label: k, value: v, colorVar: CHART_VARS[i % 6] }));
+      const rest = expEntries.slice(5).reduce((s, [, v]) => s + v, 0);
+      if (rest > 0) donut.push({ label: 'Lainnya', value: rest, colorVar: '--chart-6' });
+
+      const sp = cur.split, totI = sp.suamiInc + sp.istriInc + sp.sharedInc;
+      const sP = totI > 0 ? (sp.suamiInc / totI) * 100 : 0, iP = totI > 0 ? (sp.istriInc / totI) * 100 : 0, bP = totI > 0 ? (sp.sharedInc / totI) * 100 : 0;
+      const budgets = Object.entries(state.budgets).map(([cat, limit]) => ({ cat, limit, spent: cur.catExpense[cat] || 0 })).sort((x, y) => (y.limit ? y.spent / y.limit : 0) - (x.limit ? x.spent / x.limit : 0)).slice(0, 5);
+      const recent = [...cur.list].sort((x, y) => String(y.date).localeCompare(String(x.date))).slice(0, 5);
+
+      el.innerHTML = `
+        <div class="grid-kpi">
+          <div class="card card-kpi stack-xs min-w-0">
+            <div class="row-between text-xs text-muted"><span class="truncate">Pendapatan</span><span class="dot" style="background:var(--chart-2)"></span></div>
+            <div class="kpi-val tabular truncate">${formatIDR(cur.income)}</div>
+            <div><span class="chip chip-success">${dTxt(cur.income, prev.income)}</span></div>
+          </div>
+          <div class="card card-kpi stack-xs min-w-0">
+            <div class="row-between text-xs text-muted"><span class="truncate">Pengeluaran</span><span class="dot" style="background:var(--chart-5)"></span></div>
+            <div class="kpi-val tabular truncate">${formatIDR(cur.expense)}</div>
+            <div><span class="chip ${cur.expense <= prev.expense ? 'chip-success' : 'chip-warning'}">${dTxt(cur.expense, prev.expense)}</span></div>
+          </div>
+          <div class="card card-kpi stack-xs min-w-0">
+            <div class="row-between text-xs text-muted"><span class="truncate">Arus Kas</span><span class="dot" style="background:var(--primary)"></span></div>
+            <div class="kpi-val tabular truncate" style="color:${cur.net >= 0 ? 'var(--success)' : 'var(--danger)'}">${formatIDR(cur.net, true)}</div>
+            <div><span class="chip ${cur.savingsRate >= state.settings.savingsTargetPct ? 'chip-success' : 'chip-warning'}">SR ${formatPct(cur.savingsRate)}</span></div>
+          </div>
+          <div class="card card-kpi stack-xs min-w-0" style="cursor:pointer;" data-jump-tab="investasi">
+            <div class="row-between text-xs text-muted"><span class="truncate">Portofolio</span><span class="dot" style="background:var(--chart-1)"></span></div>
+            <div class="kpi-val tabular truncate">${formatIDR(pf.totalValue)}</div>
+            <div><span class="chip ${pf.gain >= 0 ? 'chip-success' : 'chip-danger'}">${formatPct(pf.gainPct, true)}</span></div>
+          </div>
+        </div>
+
+        <div class="grid-lg-3">
+          <div class="card stack-sm min-w-0">
+            <div class="row-between row-wrap">
+              <div><h2 class="h3">Tren Arus Kas 6 Bulan</h2><div class="text-xs text-muted">Ketuk bulan untuk melihat detail</div></div>
+              <div class="row text-xs text-muted">
+                <span><span class="dot" style="background:var(--chart-2)"></span> Masuk</span>
+                <span><span class="dot" style="background:var(--chart-5)"></span> Keluar</span>
+                <span><span class="dot" style="background:var(--primary)"></span> Surplus</span>
+              </div>
+            </div>
+            <div class="table-wrap">${buildCashflowChart(getLastNMonths(ui.currentMonth, 6))}</div>
+          </div>
+          <div class="card stack-sm min-w-0">
+            <div><h2 class="h3">Komposisi Pengeluaran</h2><div class="text-xs text-muted">${monthLabel(ui.currentMonth)}</div></div>
+            ${buildDonut(donut, 'Total', formatCompactIDR(cur.expense))}
+            <div class="stack-xs">
+              ${donut.map(s => `<div class="row-between text-xs"><span class="row min-w-0 truncate"><span class="dot" style="background:var(${s.colorVar})"></span><span class="truncate">${esc(s.label)}</span></span><span class="tabular font-semibold shrink-0">${formatCompactIDR(s.value)}</span></div>`).join('') || `<div class="text-xs text-muted text-center">Belum ada pengeluaran.</div>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-lg-2">
+          <div class="card stack-sm">
+            <div class="row-between"><div><h2 class="h3">Kontribusi Suami &amp; Istri</h2><div class="text-xs text-muted">${monthLabel(ui.currentMonth)}</div></div><span class="chip chip-primary">Skor ${a.totalScore}/100</span></div>
+            <div style="height:10px;border-radius:999px;overflow:hidden;display:flex;background:var(--border-soft);">
+              <div style="width:${sP}%;background:var(--chart-1)"></div>
+              <div style="width:${iP}%;background:var(--chart-4)"></div>
+              <div style="width:${bP}%;background:var(--chart-2)"></div>
+            </div>
+            <div class="grid-3" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+              <div><div class="text-xs text-muted"><span class="dot" style="background:var(--chart-1)"></span> ${esc(state.settings.husbandName)}</div><div class="text-sm font-bold tabular">${formatCompactIDR(sp.suamiInc)}</div><div class="text-xs text-muted">${formatPct(sP)}</div></div>
+              <div><div class="text-xs text-muted"><span class="dot" style="background:var(--chart-4)"></span> ${esc(state.settings.wifeName)}</div><div class="text-sm font-bold tabular">${formatCompactIDR(sp.istriInc)}</div><div class="text-xs text-muted">${formatPct(iP)}</div></div>
+              <div><div class="text-xs text-muted"><span class="dot" style="background:var(--chart-2)"></span> Bersama</div><div class="text-sm font-bold tabular">${formatCompactIDR(sp.sharedInc)}</div><div class="text-xs text-muted">${formatPct(bP)}</div></div>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row-between"><div><h2 class="h3">Rekomendasi Utama</h2><div class="text-xs text-muted">Status: <strong style="color:var(${a.grade.colorVar})">${a.grade.label}</strong></div></div><button class="btn-link" data-jump-tab="rekomendasi">Semua →</button></div>
+            ${a.recs.slice(0, 2).map(r => `<div class="subcard stack-xs"><span class="chip ${r.priority==='high'?'chip-danger':r.priority==='medium'?'chip-warning':'chip-success'}">${r.priority==='high'?'Prioritas':r.priority==='medium'?'Perhatian':'Baik'}</span><div class="text-xs font-semibold">${esc(r.title)}</div><div class="text-xs text-muted">${esc(r.detail)}</div></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="grid-lg-2">
+          <div class="card stack-sm">
+            <div class="row-between"><h2 class="h3">Status Anggaran Teratas</h2><button class="btn-link" id="edit-budget-quick-btn">Atur Anggaran</button></div>
+            <div class="stack-sm">
+              ${budgets.map(b => {
+                const p = b.limit > 0 ? (b.spent / b.limit) * 100 : 0;
+                const cv = p > 100 ? '--danger' : p >= 85 ? '--warning' : '--chart-2';
+                return `<div class="stack-xs"><div class="row-between text-xs"><span class="font-medium truncate">${esc(b.cat)}</span><span class="tabular shrink-0"><strong>${formatCompactIDR(b.spent)}</strong> / ${formatCompactIDR(b.limit)} <span style="color:var(${cv})">(${Math.round(p)}%)</span></span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,p)}%;background:var(${cv})"></div></div></div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card card-flush">
+            <div class="row-between" style="padding:14px 16px;border-bottom:1px solid var(--border-soft);"><h2 class="h3">Transaksi Terbaru</h2><button class="btn-link" data-jump-tab="transaksi">Semua →</button></div>
+            <div class="divide">
+              ${recent.map(t => `<div class="list-item row-between"><div class="min-w-0"><div class="text-xs font-semibold truncate">${esc(t.desc)}</div><div class="text-xs text-muted row-wrap" style="gap:5px;margin-top:2px;"><span>${formatDateID(t.date)}</span><span class="chip ${ownerChipClass(t.owner)}">${esc(ownerShort(t.owner))}</span></div></div><div class="text-xs font-bold tabular shrink-0" style="color:${t.type==='income'?'var(--success)':'var(--text)'}">${t.type==='income'?'+':'-'}${formatIDR(t.amount)}</div></div>`).join('') || `<div class="list-item text-xs text-muted text-center">Belum ada transaksi di bulan ini.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTransaksi() {
+      const el = document.getElementById('view-transaksi');
+      const allM = getTxMonth(ui.currentMonth, ui.ownerFilter);
+      const q = ui.txSearch.trim().toLowerCase();
+      const filtered = allM
+        .filter(t => ui.txTypeFilter === 'all' || t.type === ui.txTypeFilter)
+        .filter(t => ui.txCategoryFilter === 'all' || t.category === ui.txCategoryFilter)
+        .filter(t => !q || t.desc.toLowerCase().includes(q) || t.category.toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q))
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const fInc = sumTx(filtered, 'income'), fExp = sumTx(filtered, 'expense'), fNet = fInc - fExp;
+      const allCats = [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES.map(c => c.name)];
+      const afc = (ui.txTypeFilter !== 'all' ? 1 : 0) + (ui.txCategoryFilter !== 'all' ? 1 : 0);
+
+      el.innerHTML = `
+        <div class="card stack-sm">
+          <div class="row-between row-wrap">
+            <h2 class="h2">Transaksi — ${monthLabel(ui.currentMonth)}</h2>
+            <div class="row">
+              <button class="btn btn-secondary" id="export-csv-btn">CSV</button>
+              <button class="btn btn-primary only-desktop" id="tx-add-btn">+ Tambah Transaksi</button>
+            </div>
+          </div>
+          <div class="row only-mobile">
+            <input type="search" id="tx-search-input-m" class="field-input" style="flex:1;" placeholder="Cari transaksi..." value="${esc(ui.txSearch)}" />
+            <button type="button" id="toggle-tx-filter-btn" class="btn btn-secondary ${afc || ui.txFilterOpen ? 'chip-primary' : ''}" style="min-height:44px;">Filter${afc ? ` (${afc})` : ''}</button>
+          </div>
+          <div class="${ui.txFilterOpen ? 'grid-2' : 'hidden'} only-mobile">
+            <select id="tx-type-select-m" class="field-input"><option value="all" ${ui.txTypeFilter==='all'?'selected':''}>Semua Tipe</option><option value="income" ${ui.txTypeFilter==='income'?'selected':''}>Pendapatan</option><option value="expense" ${ui.txTypeFilter==='expense'?'selected':''}>Pengeluaran</option></select>
+            <select id="tx-cat-select-m" class="field-input"><option value="all" ${ui.txCategoryFilter==='all'?'selected':''}>Semua Kategori</option>${allCats.map(c => `<option value="${esc(c)}" ${ui.txCategoryFilter===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+          </div>
+          <div class="grid-3 grid-desktop">
+            <input type="search" id="tx-search-input" class="field-input" placeholder="Cari deskripsi, kategori, catatan..." value="${esc(ui.txSearch)}" />
+            <select id="tx-type-select" class="field-input"><option value="all" ${ui.txTypeFilter==='all'?'selected':''}>Semua Tipe</option><option value="income" ${ui.txTypeFilter==='income'?'selected':''}>Pendapatan</option><option value="expense" ${ui.txTypeFilter==='expense'?'selected':''}>Pengeluaran</option></select>
+            <select id="tx-cat-select" class="field-input"><option value="all" ${ui.txCategoryFilter==='all'?'selected':''}>Semua Kategori</option>${allCats.map(c => `<option value="${esc(c)}" ${ui.txCategoryFilter===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+          </div>
+        </div>
+
+        <div class="grid-kpi">
+          <div class="card card-kpi"><div class="text-xs text-muted">Catatan</div><div class="kpi-val tabular">${filtered.length}</div></div>
+          <div class="card card-kpi"><div class="text-xs text-muted">Pendapatan</div><div class="kpi-val tabular text-success">${formatIDR(fInc)}</div></div>
+          <div class="card card-kpi"><div class="text-xs text-muted">Pengeluaran</div><div class="kpi-val tabular text-danger">${formatIDR(fExp)}</div></div>
+          <div class="card card-kpi"><div class="text-xs text-muted">Selisih</div><div class="kpi-val tabular" style="color:${fNet>=0?'var(--success)':'var(--danger)'}">${formatIDR(fNet, true)}</div></div>
+        </div>
+
+        <div class="card card-flush">
+          ${filtered.length === 0 ? `<div class="loading-box"><div class="text-sm font-medium">Tidak ada transaksi</div><button class="btn btn-primary" id="tx-empty-add-btn">+ Catat Transaksi</button></div>` : `
+            <div class="table-wrap only-desktop">
+              <table>
+                <thead><tr><th>Tanggal</th><th>Deskripsi</th><th>Kategori</th><th>Pemilik</th><th>Metode</th><th class="text-right">Nominal</th><th class="text-right">Aksi</th></tr></thead>
+                <tbody>
+                  ${filtered.map(t => `<tr>
+                    <td class="tabular text-muted" style="white-space:nowrap;">${formatDateID(t.date)}</td>
+                    <td><div class="font-semibold">${esc(t.desc)}</div>${t.note ? `<div class="text-xs text-muted">${esc(t.note)}</div>` : ''}</td>
+                    <td><span class="chip ${t.type==='income'?'chip-success':'chip-neutral'}">${esc(t.category)}</span></td>
+                    <td><span class="chip ${ownerChipClass(t.owner)}">${esc(ownerShort(t.owner))}</span></td>
+                    <td class="text-muted">${esc(t.method || '-')}</td>
+                    <td class="text-right tabular font-bold" style="white-space:nowrap;color:${t.type==='income'?'var(--success)':'var(--text)'}">${t.type==='income'?'+':'-'}${formatIDR(t.amount)}</td>
+                    <td class="text-right" style="white-space:nowrap;">
+                      <button class="btn-icon" data-edit-tx="${esc(t.id)}" title="Edit">✎</button>
+                      <button class="btn-icon text-danger" data-delete-tx="${esc(t.id)}" title="Hapus">🗑</button>
+                    </td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="divide only-mobile">
+              ${filtered.map(t => `<div class="list-item stack-xs">
+                <div class="row-start">
+                  <div class="min-w-0"><div class="text-sm font-semibold">${esc(t.desc)}</div><div class="text-xs text-muted">${formatDateID(t.date)} • ${esc(t.method || '-')}</div></div>
+                  <div class="text-sm font-bold tabular shrink-0" style="color:${t.type==='income'?'var(--success)':'var(--text)'}">${t.type==='income'?'+':'-'}${formatIDR(t.amount)}</div>
+                </div>
+                <div class="row-between">
+                  <div class="row-wrap" style="gap:5px;"><span class="chip ${t.type==='income'?'chip-success':'chip-neutral'}">${esc(t.category)}</span><span class="chip ${ownerChipClass(t.owner)}">${esc(ownerShort(t.owner))}</span></div>
+                  <div class="row" style="gap:2px;"><button class="btn-icon" data-edit-tx="${esc(t.id)}">✎</button><button class="btn-icon text-danger" data-delete-tx="${esc(t.id)}">🗑</button></div>
+                </div>
+              </div>`).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderInvestasi() {
+      const el = document.getElementById('view-investasi');
+      const pf = getPortfolio(ui.ownerFilter);
+      const items = pf.items.filter(i => ui.invClassFilter === 'all' || i.category === ui.invClassFilter);
+      const donut = pf.classList.sort((a, b) => b.value - a.value).map(c => ({ label: c.label, value: c.value, colorVar: c.colorVar }));
+      const proj = buildProjection(pf.totalValue, state.ui.simMonthly, state.ui.simRate, state.ui.simYears);
+
+      el.innerHTML = `
+        <div class="row-between row-wrap">
+          <div><h2 class="h2">Portofolio Investasi</h2><div class="text-xs text-muted">Pantau aset &amp; imbal hasil keluarga</div></div>
+          <button class="btn btn-primary" id="inv-add-btn">+ Tambah Aset</button>
+        </div>
+        <div class="grid-kpi">
+          <div class="card card-kpi"><div class="text-xs text-muted">Nilai Pasar</div><div class="kpi-val tabular truncate">${formatIDR(pf.totalValue)}</div><div class="text-xs text-muted">${pf.items.length} instrumen</div></div>
+          <div class="card card-kpi"><div class="text-xs text-muted">Total Modal</div><div class="kpi-val tabular truncate">${formatIDR(pf.totalCost)}</div></div>
+          <div class="card card-kpi"><div class="text-xs text-muted">Untung / Rugi</div><div class="kpi-val tabular truncate" style="color:${pf.gain>=0?'var(--success)':'var(--danger)'}">${formatIDR(pf.gain, true)}</div><span class="chip ${pf.gain>=0?'chip-success':'chip-danger'}">${formatPct(pf.gainPct, true)}</span></div>
+          <div class="card card-kpi"><div class="text-xs text-muted">Aset Likuid</div><div class="kpi-val tabular truncate">${formatIDR(pf.liquidValue)}</div></div>
+        </div>
+
+        <div class="grid-lg-5">
+          <div class="card stack-sm">
+            <h3 class="h3">Alokasi Aset</h3>
+            ${buildDonut(donut, 'Total', formatCompactIDR(pf.totalValue))}
+            <div class="stack-xs">
+              ${donut.map(s => `<div class="row-between text-xs"><span class="row truncate"><span class="dot" style="background:var(${s.colorVar})"></span>${esc(s.label)}</span><span class="tabular font-semibold">${formatPct(pf.totalValue ? (s.value/pf.totalValue)*100 : 0)} • ${formatCompactIDR(s.value)}</span></div>`).join('')}
+            </div>
+          </div>
+          <div class="card stack-sm">
+            <h3 class="h3">Aktual vs Ideal</h3>
+            ${ASSET_CLASSES.filter(a => (pf.byClass[a.id]?.value || 0) > 0 || a.idealPct > 0).map(a => {
+              const info = pf.byClass[a.id] || { cost: 0, value: 0 };
+              const act = pf.totalValue > 0 ? (info.value / pf.totalValue) * 100 : 0;
+              const ret = info.cost > 0 ? ((info.value - info.cost) / info.cost) * 100 : 0;
+              return `<div class="stack-xs"><div class="row-between text-xs"><span class="font-medium">${esc(a.label)}</span><span class="tabular"><span class="chip ${ret>=0?'chip-success':'chip-danger'}">${info.cost>0?formatPct(ret,true):'-'}</span> <strong>${formatPct(act)}</strong> / ${a.idealPct}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,act)}%;background:var(${a.colorVar})"></div></div></div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card card-flush">
+          <div class="row-between row-wrap" style="padding:12px 14px;border-bottom:1px solid var(--border-soft);">
+            <h3 class="h3">Daftar Aset (${items.length})</h3>
+            <div class="row" style="overflow-x:auto;max-width:100%;">
+              <button class="seg-btn ${ui.invClassFilter==='all'?'active':''}" data-inv-filter="all">Semua</button>
+              ${ASSET_CLASSES.filter(a => pf.items.some(i => i.category === a.id)).map(a => `<button class="seg-btn ${ui.invClassFilter===a.id?'active':''}" data-inv-filter="${esc(a.id)}">${esc(a.id)}</button>`).join('')}
+            </div>
+          </div>
+          <div class="table-wrap only-desktop">
+            <table>
+              <thead><tr><th>Instrumen</th><th>Jenis</th><th>Pemilik</th><th class="text-right">Unit</th><th class="text-right">Harga Beli</th><th class="text-right">Harga Kini</th><th class="text-right">Nilai Pasar</th><th class="text-right">Return</th><th class="text-right">Aksi</th></tr></thead>
+              <tbody>
+                ${items.map(i => {
+                  const c = i.units * i.avgPrice, v = i.units * i.currentPrice, g = v - c, gp = c > 0 ? (g/c)*100 : 0;
+                  return `<tr><td><div class="font-semibold">${esc(i.name)}</div><div class="text-xs text-muted">${esc(i.note||'')}</div></td><td><span class="chip chip-neutral">${esc(i.category)}</span></td><td><span class="chip ${ownerChipClass(i.owner)}">${esc(ownerShort(i.owner))}</span></td><td class="text-right tabular">${i.units.toLocaleString('id-ID')}</td><td class="text-right tabular text-muted">${formatIDR(i.avgPrice)}</td><td class="text-right tabular font-medium">${formatIDR(i.currentPrice)}</td><td class="text-right tabular font-bold">${formatIDR(v)}</td><td class="text-right tabular" style="color:${g>=0?'var(--success)':'var(--danger)'}">${formatPct(gp,true)}</td><td class="text-right" style="white-space:nowrap;"><button class="btn-icon" data-edit-inv="${esc(i.id)}">✎</button><button class="btn-icon text-danger" data-delete-inv="${esc(i.id)}">🗑</button></td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="divide only-mobile">
+            ${items.map(i => {
+              const c = i.units * i.avgPrice, v = i.units * i.currentPrice, g = v - c, gp = c > 0 ? (g/c)*100 : 0;
+              return `<div class="list-item stack-xs"><div class="row-start"><div class="min-w-0"><div class="text-sm font-semibold">${esc(i.name)}</div><div class="text-xs text-muted">${i.units.toLocaleString('id-ID')} unit • ${formatIDR(i.currentPrice)}</div></div><div class="text-right shrink-0"><div class="text-sm font-bold tabular">${formatIDR(v)}</div><div class="text-xs font-semibold" style="color:${g>=0?'var(--success)':'var(--danger)'}">${formatPct(gp,true)}</div></div></div><div class="row-between"><div class="row-wrap" style="gap:5px;"><span class="chip chip-neutral">${esc(i.category)}</span><span class="chip ${ownerChipClass(i.owner)}">${esc(ownerShort(i.owner))}</span></div><div><button class="btn-icon" data-edit-inv="${esc(i.id)}">✎</button><button class="btn-icon text-danger" data-delete-inv="${esc(i.id)}">🗑</button></div></div></div>`;
+            }).join('') || `<div class="list-item text-xs text-muted text-center">Belum ada aset.</div>`}
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h3 class="h3">Simulasi Pertumbuhan Portofolio</h3>
+          <div class="grid-lg-5" style="align-items:center;">
+            <div class="stack-sm">
+              <div><div class="row-between text-xs"><span class="text-muted">Setoran/bln</span><strong id="sim-m-out">${formatIDR(state.ui.simMonthly)}</strong></div><input type="range" id="sim-monthly" min="500000" max="20000000" step="500000" value="${state.ui.simMonthly}"></div>
+              <div><div class="row-between text-xs"><span class="text-muted">Return/thn</span><strong id="sim-r-out">${state.ui.simRate}%</strong></div><input type="range" id="sim-rate" min="3" max="18" step="0.5" value="${state.ui.simRate}"></div>
+              <div><div class="row-between text-xs"><span class="text-muted">Durasi</span><strong id="sim-y-out">${state.ui.simYears} thn</strong></div><input type="range" id="sim-years" min="3" max="25" step="1" value="${state.ui.simYears}"></div>
+              <div class="grid-2 subcard"><div><div class="text-xs text-muted">Estimasi Akhir</div><div class="text-sm font-bold text-primary tabular" id="sim-val-out">${formatCompactIDR(proj.finalVal)}</div></div><div><div class="text-xs text-muted">Potensi Untung</div><div class="text-sm font-bold text-success tabular" id="sim-gain-out">${formatCompactIDR(proj.finalGain)}</div></div></div>
+            </div>
+            <div id="sim-chart-box">${proj.svg}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLaporan() {
+      const el = document.getElementById('view-laporan');
+      const isYtd = state.ui.reportMode === 'ytd';
+      const months = isYtd ? getLastNMonths(ui.currentMonth, 6) : [ui.currentMonth];
+      const title = isYtd ? `${monthLabel(months[0])} – ${monthLabel(months[months.length - 1])}` : monthLabel(ui.currentMonth);
+      document.getElementById('print-subtitle').textContent = `Periode: ${title}`;
+
+      const txs = state.transactions.filter(t => months.some(m => String(t.date).startsWith(m)) && filterOwner(t, ui.ownerFilter));
+      const inc = sumTx(txs, 'income'), exp = sumTx(txs, 'expense'), net = inc - exp;
+      const sr = inc > 0 ? (net / inc) * 100 : 0;
+      const incCat = {}, expCat = {}; let needs = 0, wants = 0;
+      txs.forEach(t => {
+        if (t.type === 'income') incCat[t.category] = (incCat[t.category] || 0) + t.amount;
+        else { expCat[t.category] = (expCat[t.category] || 0) + t.amount; if (EXPENSE_TYPE_MAP[t.category] === 'need') needs += t.amount; else wants += t.amount; }
+      });
+      const pf = getPortfolio(ui.ownerFilter);
+      const em = (exp / months.length) > 0 ? pf.liquidValue / (exp / months.length) : 0;
+      const six = getLastNMonths(ui.currentMonth, 6).map(m => getMonthSummary(m, ui.ownerFilter));
+
+      el.innerHTML = `
+        <div class="card row-between row-wrap no-print">
+          <div class="row-wrap">
+            <div><h2 class="h2">Laporan Keuangan</h2><div class="text-xs text-muted">${title}</div></div>
+            <div class="seg-wrap"><button class="seg-btn ${!isYtd?'active':''}" data-report-mode="monthly">Bulanan</button><button class="seg-btn ${isYtd?'active':''}" data-report-mode="ytd">6 Bulan</button></div>
+          </div>
+          <div class="row-wrap">
+            <button class="btn btn-secondary" id="copy-report-btn">Salin WA</button>
+            <button class="btn btn-secondary" id="report-csv-btn">CSV</button>
+            <button class="btn btn-primary" id="print-report-btn">Cetak / PDF</button>
+          </div>
+        </div>
+
+        <div class="grid-kpi">
+          <div class="card card-kpi"><div class="text-xs text-muted">Rasio Tabungan</div><div class="kpi-val tabular">${formatPct(sr)}</div><span class="chip ${sr>=state.settings.savingsTargetPct?'chip-success':'chip-warning'}">Ideal ≥ ${state.settings.savingsTargetPct}%</span></div>
+          <div class="card card-kpi"><div class="text-xs text-muted">Kebutuhan Pokok</div><div class="kpi-val tabular">${formatPct(inc?(needs/inc)*100:0)}</div><span class="chip chip-neutral">Ideal ≤ 50%</span></div>
+          <div class="card card-kpi"><div class="text-xs text-muted">Gaya Hidup</div><div class="kpi-val tabular">${formatPct(inc?(wants/inc)*100:0)}</div><span class="chip chip-neutral">Ideal ≤ 30%</span></div>
+          <div class="card card-kpi"><div class="text-xs text-muted">Dana Darurat</div><div class="kpi-val tabular">${em.toFixed(1).replace('.',',')} bln</div><span class="chip ${em>=state.settings.emergencyMonthsTarget?'chip-success':'chip-warning'}">Ideal ≥ ${state.settings.emergencyMonthsTarget} bln</span></div>
+        </div>
+
+        <div class="grid-lg-3">
+          <div class="card stack-sm">
+            <h3 class="h3">Laba Rugi Keluarga</h3>
+            <div class="text-xs font-bold text-success">A. PENDAPATAN</div>
+            <div class="divide text-xs">
+              ${Object.entries(incCat).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<div class="row-between" style="padding:8px 0;"><span>${esc(k)}</span><strong class="tabular">${formatIDR(v)}</strong></div>`).join('') || `<div class="text-muted" style="padding:8px 0;">Kosong</div>`}
+              <div class="row-between font-bold" style="padding:10px 0;"><span>Total Pendapatan</span><span class="tabular text-success">${formatIDR(inc)}</span></div>
+            </div>
+            <div class="text-xs font-bold text-danger" style="margin-top:8px;">B. PENGELUARAN</div>
+            <div class="divide text-xs">
+              ${Object.entries(expCat).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `<div class="row-between" style="padding:8px 0;"><span>${esc(k)}</span><strong class="tabular">${formatIDR(v)}</strong></div>`).join('') || `<div class="text-muted" style="padding:8px 0;">Kosong</div>`}
+              <div class="row-between font-bold" style="padding:10px 0;"><span>Total Pengeluaran</span><span class="tabular text-danger">${formatIDR(exp)}</span></div>
+            </div>
+            <div class="subcard row-between"><span class="text-xs font-bold">Surplus / Defisit (A−B)</span><strong class="text-lg tabular" style="color:${net>=0?'var(--success)':'var(--danger)'}">${formatIDR(net, true)}</strong></div>
+          </div>
+          <div class="card stack-sm">
+            <h3 class="h3">Kekayaan Bersih</h3>
+            <div class="subcard"><div class="text-xs text-muted">Total Portofolio</div><div class="text-xl font-bold tabular">${formatIDR(pf.totalValue)}</div><div class="text-xs" style="color:${pf.gain>=0?'var(--success)':'var(--danger)'}">${formatIDR(pf.gain, true)} (${formatPct(pf.gainPct, true)})</div></div>
+            <div class="divide text-xs">${pf.classList.map(c => `<div class="row-between" style="padding:8px 0;"><span><span class="dot" style="background:var(${c.colorVar})"></span> ${esc(c.label)}</span><strong class="tabular">${formatIDR(c.value)}</strong></div>`).join('')}</div>
+          </div>
+        </div>
+
+        <div class="card card-flush">
+          <div style="padding:14px 16px;border-bottom:1px solid var(--border-soft);"><h3 class="h3">Perbandingan 6 Bulan</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Bulan</th><th class="text-right">Masuk</th><th class="text-right">Keluar</th><th class="text-right">Surplus</th><th class="text-right">SR</th></tr></thead>
+              <tbody>
+                ${six.map(m => `<tr style="${m.ym===ui.currentMonth?'font-weight:700;background:color-mix(in srgb,var(--primary) 7%,transparent);':''}"><td style="white-space:nowrap;">${monthShortLabel(m.ym)}</td><td class="text-right tabular">${formatCompactIDR(m.income)}</td><td class="text-right tabular">${formatCompactIDR(m.expense)}</td><td class="text-right tabular" style="color:${m.net>=0?'var(--success)':'var(--danger)'}">${formatCompactIDR(m.net)}</td><td class="text-right tabular">${formatPct(m.savingsRate)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRekomendasi() {
+      const el = document.getElementById('view-rekomendasi');
+      const a = analyzeFinances(ui.currentMonth);
+      el.innerHTML = `
+        <div class="card grid-lg-3" style="align-items:center;">
+          <div class="text-center stack-xs">${buildScoreGauge(a.totalScore, a.grade.colorVar, a.grade.label)}<div class="text-xs text-muted">Evaluasi ${monthLabel(ui.currentMonth)}</div></div>
+          <div class="stack-sm">
+            <h2 class="h3">5 Pilar Kesehatan Keuangan</h2>
+            ${a.pillars.map(p => `<div class="stack-xs"><div class="row-between text-xs"><span class="font-medium">${esc(p.label)}</span><strong class="tabular">${p.score}/${p.max}</strong></div><div class="progress-track"><div class="progress-fill" style="width:${(p.score/p.max)*100}%;background:var(${p.colorVar})"></div></div></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="grid-3">
+          ${[
+            { t:'Kebutuhan Pokok', v:a.needsPct, idl:50, rp:a.cur.needs, c:'--chart-1', ok:a.needsPct<=55 },
+            { t:'Keinginan', v:a.wantsPct, idl:30, rp:a.cur.wants, c:'--chart-5', ok:a.wantsPct<=30 },
+            { t:'Tabungan', v:Math.max(0,a.savingsPct), idl:20, rp:Math.max(0,a.cur.net), c:'--chart-2', ok:a.savingsPct>=20 }
+          ].map(x => `<div class="card stack-xs"><div class="row-between text-xs"><span class="font-semibold">${x.t}</span><span class="chip ${x.ok?'chip-success':'chip-warning'}">${x.ok?'Ideal':'Cek'}</span></div><div class="row-between"><strong class="text-lg tabular">${formatPct(x.v)}</strong><span class="text-xs text-muted">ideal ${x.idl}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,x.v)}%;background:var(${x.c})"></div></div><div class="text-xs text-muted tabular">${formatIDR(x.rp)}</div></div>`).join('')}
+        </div>
+
+        <div class="grid-lg-2">
+          ${a.recs.map(r => {
+            const chk = !!state.checkedRecs[r.id];
+            return `<div class="card row" style="align-items:flex-start;gap:12px;opacity:${chk?0.6:1};">
+              <input type="checkbox" data-toggle-rec="${esc(r.id)}" ${chk?'checked':''} style="width:18px;height:18px;margin-top:2px;accent-color:var(--primary);flex-shrink:0;" />
+              <div class="stack-xs min-w-0">
+                <div class="row-wrap"><span class="chip ${r.priority==='high'?'chip-danger':r.priority==='medium'?'chip-warning':'chip-success'}">${r.priority==='high'?'Prioritas':r.priority==='medium'?'Perhatian':'Baik'}</span><span class="text-xs text-muted">${esc(r.category)}</span></div>
+                <div class="text-sm font-semibold" style="${chk?'text-decoration:line-through;':''}">${esc(r.title)}</div>
+                <div class="text-xs text-muted">${esc(r.detail)}</div>
+                <div class="text-xs font-semibold text-primary">Aksi: ${esc(r.action)}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MODALS (Bottom sheets on mobile)
+    // =========================================================================
+    const modalRoot = document.getElementById('modal-root');
+    const closeModal = () => { modalRoot.innerHTML = ''; };
+
+    function openTxModal(id = null) {
+      const ex = id ? state.transactions.find(x => x.id === id) : null;
+      const type = ex ? ex.type : 'expense';
+      const defDate = ex ? ex.date : `${ui.currentMonth}-${String(Math.min(28, new Date().getDate())).padStart(2, '0')}`;
+      const defOwner = ex ? ex.owner : (ui.ownerFilter === 'all' ? 'bersama' : ui.ownerFilter);
+      const cats = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES.map(c => c.name);
+      modalRoot.innerHTML = `<div class="modal-backdrop" id="modal-bg"><div class="modal-panel">
+        <div class="sheet-handle only-mobile"></div>
+        <div class="modal-head"><h3 class="h2">${ex ? 'Edit Transaksi' : 'Catat Transaksi'}</h3><button class="btn-icon" id="m-close">✕</button></div>
+        <form id="tx-form" class="modal-body stack-sm">
+          <div class="grid-2">
+            <button type="button" class="btn btn-secondary tx-type-btn ${type==='expense'?'chip-danger':''}" data-type="expense">Pengeluaran</button>
+            <button type="button" class="btn btn-secondary tx-type-btn ${type==='income'?'chip-success':''}" data-type="income">Pendapatan</button>
+          </div>
+          <input type="hidden" name="type" id="tx-type-val" value="${type}" />
+          <div class="grid-2">
+            <div><label class="field-label">Tanggal</label><input type="date" name="date" class="field-input" value="${defDate}" required /></div>
+            <div><label class="field-label">Nominal (Rp)</label><input type="number" name="amount" id="tx-amt" class="field-input tabular" min="1" value="${ex ? ex.amount : ''}" placeholder="150000" required /><div class="text-xs text-muted tabular" id="tx-amt-p">${ex ? formatIDR(ex.amount) : 'Rp 0'}</div></div>
+          </div>
+          <div><label class="field-label">Deskripsi</label><input type="text" name="desc" class="field-input" value="${ex ? esc(ex.desc) : ''}" placeholder="Contoh: Belanja dapur" required /></div>
+          <div class="grid-2">
+            <div><label class="field-label">Kategori</label><select name="category" id="tx-cat" class="field-input">${cats.map(c => `<option value="${esc(c)}" ${ex && ex.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+            <div><label class="field-label">Pemilik</label><select name="owner" class="field-input"><option value="suami" ${defOwner==='suami'?'selected':''}>${esc(state.settings.husbandName)}</option><option value="istri" ${defOwner==='istri'?'selected':''}>${esc(state.settings.wifeName)}</option><option value="bersama" ${defOwner==='bersama'?'selected':''}>Bersama</option></select></div>
+          </div>
+          <div><label class="field-label">Metode</label><select name="method" class="field-input">${PAYMENT_METHODS.map(m => `<option value="${esc(m)}" ${(ex?.method||'BCA')===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div>
+          <div><label class="field-label">Catatan</label><input type="text" name="note" class="field-input" value="${ex ? esc(ex.note||'') : ''}" placeholder="Opsional" /></div>
+          <div class="modal-foot"><button type="button" class="btn btn-secondary" id="m-cancel">Batal</button><button type="submit" class="btn btn-primary">Simpan</button></div>
+        </form>
+      </div></div>`;
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('modal-bg').onclick = e => { if (e.target.id === 'modal-bg') closeModal(); };
+      document.getElementById('tx-amt').oninput = e => { document.getElementById('tx-amt-p').textContent = formatIDR(e.target.value || 0); };
+      modalRoot.querySelectorAll('.tx-type-btn').forEach(b => b.onclick = () => {
+        const nt = b.dataset.type; document.getElementById('tx-type-val').value = nt;
+        modalRoot.querySelectorAll('.tx-type-btn').forEach(x => x.classList.remove('chip-danger','chip-success'));
+        b.classList.add(nt === 'expense' ? 'chip-danger' : 'chip-success');
+        const list = nt === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES.map(c => c.name);
+        document.getElementById('tx-cat').innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      });
+      document.getElementById('tx-form').onsubmit = e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const tx = {
+          id: ex ? ex.id : 'tx_' + Date.now(), date: fd.get('date'), type: fd.get('type'),
+          category: fd.get('category'), desc: String(fd.get('desc')).trim(),
+          amount: Number(fd.get('amount')), owner: fd.get('owner'), method: fd.get('method'),
+          note: String(fd.get('note') || '').trim()
+        };
+        if (ex) { const idx = state.transactions.findIndex(x => x.id === ex.id); if (idx !== -1) state.transactions[idx] = tx; }
+        else { state.transactions.push(tx); ui.currentMonth = tx.date.slice(0, 7); }
+        closeModal(); renderAll();
+        callGas('saveTransaction', tx, () => showToast(ex ? 'Transaksi diperbarui' : 'Transaksi tersimpan'));
+      };
+    }
+
+    function openInvModal(id = null) {
+      const ex = id ? state.investments.find(x => x.id === id) : null;
+      const defOwner = ex ? ex.owner : (ui.ownerFilter === 'all' ? 'bersama' : ui.ownerFilter);
+      modalRoot.innerHTML = `<div class="modal-backdrop" id="modal-bg"><div class="modal-panel">
+        <div class="sheet-handle only-mobile"></div>
+        <div class="modal-head"><h3 class="h2">${ex ? 'Edit / Update Harga' : 'Tambah Aset'}</h3><button class="btn-icon" id="m-close">✕</button></div>
+        <form id="inv-form" class="modal-body stack-sm">
+          <div><label class="field-label">Nama Instrumen</label><input type="text" name="name" class="field-input" value="${ex ? esc(ex.name) : ''}" placeholder="Contoh: BBCA, Emas Antam" required /></div>
+          <div class="grid-2">
+            <div><label class="field-label">Jenis</label><select name="category" class="field-input">${ASSET_CLASSES.map(a => `<option value="${esc(a.id)}" ${ex && ex.category===a.id?'selected':''}>${esc(a.label)}</option>`).join('')}</select></div>
+            <div><label class="field-label">Pemilik</label><select name="owner" class="field-input"><option value="suami" ${defOwner==='suami'?'selected':''}>${esc(state.settings.husbandName)}</option><option value="istri" ${defOwner==='istri'?'selected':''}>${esc(state.settings.wifeName)}</option><option value="bersama" ${defOwner==='bersama'?'selected':''}>Bersama</option></select></div>
+          </div>
+          <div class="grid-3">
+            <div><label class="field-label">Unit</label><input type="number" name="units" class="field-input tabular" step="any" min="0.0001" value="${ex ? ex.units : ''}" required /></div>
+            <div><label class="field-label">Harga Beli</label><input type="number" name="avgPrice" class="field-input tabular" step="any" min="1" value="${ex ? ex.avgPrice : ''}" required /></div>
+            <div><label class="field-label">Harga Kini</label><input type="number" name="currentPrice" class="field-input tabular" step="any" min="0" value="${ex ? ex.currentPrice : ''}" required /></div>
+          </div>
+          <div><label class="field-label">Catatan</label><input type="text" name="note" class="field-input" value="${ex ? esc(ex.note||'') : ''}" placeholder="Opsional" /></div>
+          <div class="modal-foot"><button type="button" class="btn btn-secondary" id="m-cancel">Batal</button><button type="submit" class="btn btn-primary">Simpan</button></div>
+        </form>
+      </div></div>`;
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('modal-bg').onclick = e => { if (e.target.id === 'modal-bg') closeModal(); };
+      document.getElementById('inv-form').onsubmit = e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const inv = {
+          id: ex ? ex.id : 'inv_' + Date.now(), name: String(fd.get('name')).trim(),
+          category: fd.get('category'), owner: fd.get('owner'),
+          units: Number(fd.get('units')), avgPrice: Number(fd.get('avgPrice')),
+          currentPrice: Number(fd.get('currentPrice')), note: String(fd.get('note') || '').trim()
+        };
+        if (ex) { const idx = state.investments.findIndex(x => x.id === ex.id); if (idx !== -1) state.investments[idx] = inv; }
+        else state.investments.push(inv);
+        closeModal(); renderAll();
+        callGas('saveInvestment', inv, () => showToast('Aset investasi tersimpan'));
+      };
+    }
+
+    function openSettingsModal(focusBudget = false) {
+      const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      modalRoot.innerHTML = `<div class="modal-backdrop" id="modal-bg"><div class="modal-panel" style="max-width:560px;">
+        <div class="sheet-handle only-mobile"></div>
+        <div class="modal-head"><h3 class="h2">Pengaturan &amp; Google Sheets</h3><button class="btn-icon" id="m-close">✕</button></div>
+        <form id="set-form" class="modal-body stack-sm">
+          <div class="subcard stack-xs">
+            <div class="row-between row-wrap">
+              <div>
+                <div class="text-xs font-bold">Sinkronisasi Google Sheets</div>
+                <div class="text-xs text-muted">Data tersimpan langsung di Google Drive Anda</div>
+              </div>
+              <div class="row-wrap">
+                <button type="button" class="btn btn-primary ${deferredInstallPrompt ? '' : 'hidden'}" id="install-pwa-btn">Install App</button>
+                <button type="button" class="btn btn-secondary" id="theme-toggle-btn">${curTheme === 'dark' ? '☀ Terang' : '🌙 Gelap'}</button>
+                ${state.sheetUrl ? `<a class="btn btn-secondary" href="${esc(state.sheetUrl)}" target="_blank" rel="noopener">Buka Sheets ↗</a>` : ''}
+              </div>
+            </div>
+            <div style="padding-top:6px;">
+              <label class="field-label">URL API Google Apps Script (/exec)</label>
+              <div class="row">
+                <input type="url" name="apiUrl" id="api-url-inp" class="field-input" style="font-size:12px;" value="${esc(getApiUrl())}" placeholder="https://script.google.com/macros/s/.../exec" />
+                <button type="button" class="btn btn-secondary shrink-0" id="test-api-btn">Tes</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><label class="field-label">Nama Suami</label><input type="text" name="husbandName" class="field-input" value="${esc(state.settings.husbandName)}" required /></div>
+            <div><label class="field-label">Nama Istri</label><input type="text" name="wifeName" class="field-input" value="${esc(state.settings.wifeName)}" required /></div>
+            <div><label class="field-label">Target Tabungan (%)</label><input type="number" name="savingsTargetPct" class="field-input tabular" min="5" max="80" value="${state.settings.savingsTargetPct}" required /></div>
+            <div><label class="field-label">Target Dana Darurat (Bln)</label><input type="number" name="emergencyMonthsTarget" class="field-input tabular" min="3" max="24" value="${state.settings.emergencyMonthsTarget}" required /></div>
+          </div>
+          <div id="budget-sec" class="stack-xs" style="padding-top:8px;border-top:1px solid var(--border-soft);">
+            <h4 class="h3">Anggaran Pengeluaran Bulanan (Rp)</h4>
+            <div class="grid-2">
+              ${EXPENSE_CATEGORIES.map(c => `<div><label class="field-label truncate">${esc(c.name)}</label><input type="number" name="b_${esc(c.name)}" class="field-input tabular" min="0" step="50000" value="${state.budgets[c.name] || 0}" /></div>`).join('')}
+            </div>
+          </div>
+          <div class="stack-xs" style="padding-top:8px;border-top:1px solid var(--border-soft);">
+            <h4 class="h3">Data &amp; Backup</h4>
+            <div class="row-wrap">
+              <button type="button" class="btn btn-secondary" id="backup-btn">Unduh JSON</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">Pulihkan JSON<input type="file" id="restore-inp" accept=".json" class="hidden" /></label>
+              <button type="button" class="btn btn-secondary" id="demo-btn">Isi Data Contoh</button>
+              <button type="button" class="btn btn-secondary text-danger" id="clear-btn">Mulai Kosong</button>
+            </div>
+          </div>
+          <div class="modal-foot"><button type="button" class="btn btn-secondary" id="m-cancel">Batal</button><button type="submit" class="btn btn-primary">Simpan</button></div>
+        </form>
+      </div></div>`;
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('modal-bg').onclick = e => { if (e.target.id === 'modal-bg') closeModal(); };
+      if (focusBudget) setTimeout(() => document.getElementById('budget-sec')?.scrollIntoView({ behavior: 'smooth' }), 60);
+
+      const instBtn = document.getElementById('install-pwa-btn');
+      if (instBtn) {
+        instBtn.onclick = async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          instBtn.classList.add('hidden');
+        };
+      }
+      document.getElementById('test-api-btn').onclick = async () => {
+        const u = document.getElementById('api-url-inp').value.trim();
+        if (!u) return showToast('Isi URL API terlebih dahulu', 'error');
+        try {
+          const r = await fetch(`${u}${u.includes('?') ? '&' : '?'}action=ping&t=${Date.now()}`, { redirect: 'follow', cache: 'no-store' });
+          const j = JSON.parse(await r.text());
+          if (j.ok) showToast('Koneksi API Google Sheets berhasil!');
+          else showToast(j.error || 'Respons API gagal', 'error');
+        } catch (err) {
+          showToast('Belum terhubung — pastikan Kode.gs sudah di-deploy Versi baru', 'error');
+        }
+      };
+      document.getElementById('theme-toggle-btn').onclick = e => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (err) {}
+        e.target.textContent = next === 'dark' ? '☀ Terang' : '🌙 Gelap';
+      };
+      document.getElementById('backup-btn').onclick = () => {
+        downloadFile(`dompetkita-backup-${ui.currentMonth}.json`, JSON.stringify(state, null, 2), 'application/json');
+        showToast('Backup JSON diunduh');
+      };
+      document.getElementById('restore-inp').onchange = e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result));
+            if (!Array.isArray(p.transactions) || !Array.isArray(p.investments)) throw new Error();
+            if (IS_GAS) {
+              callGas('importBackupJson', p, data => { applyServerData(data); closeModal(); showToast('Backup dipulihkan ke Sheets'); });
+            } else {
+              applyServerData(p); closeModal(); showToast('Backup dipulihkan');
+            }
+          } catch (err) { showToast('File JSON tidak valid', 'error'); }
+        };
+        r.readAsText(f);
+      };
+      document.getElementById('demo-btn').onclick = () => {
+        if (!confirm('Muat ulang data contoh 6 bulan ke Google Sheets?')) return;
+        if (IS_GAS) callGas('resetDemoData', undefined, d => { applyServerData(d); closeModal(); showToast('Data contoh dimuat'); });
+        else { applyServerData(createLocalDemoState()); closeModal(); showToast('Data contoh dimuat'); }
+      };
+      document.getElementById('clear-btn').onclick = () => {
+        if (!confirm('Kosongkan semua transaksi & investasi untuk mulai mencatat dari nol?')) return;
+        if (IS_GAS) callGas('clearAllEntries', undefined, d => { applyServerData(d); closeModal(); showToast('Data dikosongkan'); });
+        else { state.transactions = []; state.investments = []; state.checkedRecs = {}; saveLocalCache(); closeModal(); renderAll(); showToast('Data dikosongkan'); }
+      };
+      document.getElementById('set-form').onsubmit = e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.settings.husbandName = String(fd.get('husbandName')).trim() || 'Suami';
+        state.settings.wifeName = String(fd.get('wifeName')).trim() || 'Istri';
+        state.settings.savingsTargetPct = Math.max(5, Math.min(80, Number(fd.get('savingsTargetPct')) || 25));
+        state.settings.emergencyMonthsTarget = Math.max(3, Math.min(24, Number(fd.get('emergencyMonthsTarget')) || 6));
+        EXPENSE_CATEGORIES.forEach(c => { state.budgets[c.name] = Math.max(0, Number(fd.get('b_' + c.name)) || 0); });
+        const prevApi = getApiUrl();
+        const newApi = String(fd.get('apiUrl') || '').trim();
+        if (newApi) { try { localStorage.setItem(API_URL_KEY, newApi); } catch (err) {} }
+        closeModal(); renderAll();
+        if (newApi && newApi !== prevApi) {
+          syncFromCloud(true);
+        } else {
+          callGas('saveSettingsAndBudgets', { settings: state.settings, budgets: state.budgets }, () => showToast('Pengaturan tersimpan'));
+        }
+      };
+    }
+
+    // =========================================================================
+    // HELPERS: Toast, Export, Navigation
+    // =========================================================================
+    function showToast(msg, kind = 'ok', undoFn = null) {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.innerHTML = `<span class="row" style="gap:8px;"><span class="dot" style="background:${kind==='error'?'var(--danger)':'var(--success)'}"></span><span>${esc(msg)}</span></span>${undoFn ? `<button type="button" class="btn-link">Urungkan</button>` : ''}`;
+      if (undoFn) el.querySelector('button').onclick = () => { undoFn(); el.remove(); };
+      root.appendChild(el);
+      setTimeout(() => el.remove(), undoFn ? 4800 : 2800);
+    }
+    function downloadFile(name, content, mime) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    }
+    function exportCSV(months) {
+      const rows = state.transactions.filter(t => months.some(m => String(t.date).startsWith(m)) && filterOwner(t, ui.ownerFilter)).sort((a,b)=>a.date.localeCompare(b.date));
+      const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = ['Tanggal,Tipe,Kategori,Deskripsi,Pemilik,Metode,Nominal,Catatan', ...rows.map(t => [t.date, t.type==='income'?'Pendapatan':'Pengeluaran', t.category, t.desc, ownerShort(t.owner), t.method, t.amount, t.note].map(q).join(','))].join('\n');
+      downloadFile(`dompetkita-${ui.currentMonth}.csv`, '\uFEFF' + csv, 'text/csv;charset=utf-8');
+      showToast(`${rows.length} baris CSV diunduh`);
+    }
+    function copySummary() {
+      const a = analyzeFinances(ui.currentMonth);
+      const txt = [`DompetKita — ${monthLabel(ui.currentMonth)}`, `• Pendapatan: ${formatIDR(a.cur.income)}`, `• Pengeluaran: ${formatIDR(a.cur.expense)}`, `• Arus Kas: ${formatIDR(a.cur.net, true)} (${formatPct(a.savingsPct)})`, `• Portofolio: ${formatIDR(a.pf.totalValue)} (${formatPct(a.pf.gainPct, true)})`, `• Skor: ${a.totalScore}/100 (${a.grade.label})`].join('\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => showToast('Ringkasan disalin untuk WA'), () => showToast('Gagal menyalin', 'error'));
+    }
+
+    function switchTab(tab) {
+      ui.activeTab = tab;
+      document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      ['dashboard','transaksi','investasi','laporan','rekomendasi'].forEach(t => document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab));
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function renderActiveTab() {
+      ({ dashboard: renderDashboard, transaksi: renderTransaksi, investasi: renderInvestasi, laporan: renderLaporan, rekomendasi: renderRekomendasi })[ui.activeTab]();
+    }
+    function renderAll() {
+      const narrow = window.innerWidth < 640;
+      document.getElementById('brand-subtitle').textContent = narrow ? `${state.settings.husbandName} & ${state.settings.wifeName}` : `Keuangan Keluarga • ${state.settings.husbandName} & ${state.settings.wifeName}`;
+      document.getElementById('current-month-label').textContent = narrow ? monthShortLabel(ui.currentMonth) : monthLabel(ui.currentMonth);
+      document.getElementById('owner-btn-suami').textContent = state.settings.husbandName;
+      document.getElementById('owner-btn-istri').textContent = state.settings.wifeName;
+      document.getElementById('owner-btn-suami-m').textContent = state.settings.husbandName;
+      document.getElementById('owner-btn-istri-m').textContent = state.settings.wifeName;
+      document.querySelectorAll('[data-owner-filter]').forEach(b => b.classList.toggle('active', b.dataset.ownerFilter === ui.ownerFilter));
+      const a = analyzeFinances(ui.currentMonth);
+      ['rec-badge', 'rec-badge-mobile'].forEach(id => {
+        const b = document.getElementById(id);
+        if (a.actionNeededCount > 0) { b.textContent = a.actionNeededCount; b.classList.remove('hidden'); } else b.classList.add('hidden');
+      });
+      renderActiveTab();
+    }
+
+    // Bind Global Events
+    document.getElementById('prev-month-btn').onclick = () => { ui.currentMonth = shiftMonth(ui.currentMonth, -1); renderAll(); };
+    document.getElementById('next-month-btn').onclick = () => { ui.currentMonth = shiftMonth(ui.currentMonth, 1); renderAll(); };
+    document.getElementById('current-month-label').onclick = () => { ui.currentMonth = DEFAULT_MONTH; renderAll(); };
+    document.getElementById('header-add-btn').onclick = () => openTxModal();
+    document.getElementById('fab-btn').onclick = () => ui.activeTab === 'investasi' ? openInvModal() : openTxModal();
+    document.getElementById('settings-btn').onclick = () => openSettingsModal(false);
+    document.getElementById('refresh-btn').onclick = () => syncFromCloud(true);
+    document.getElementById('sync-status-btn').onclick = () => syncFromCloud(true);
+    document.querySelectorAll('[data-owner-filter]').forEach(b => b.onclick = () => { ui.ownerFilter = b.dataset.ownerFilter; renderAll(); });
+    document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    window.addEventListener('resize', () => renderAll());
+
+    document.querySelector('main').addEventListener('click', e => {
+      const t = e.target.closest('button, [data-jump-tab], [data-ym]');
+      if (!t) return;
+      if (t.dataset.jumpTab) return switchTab(t.dataset.jumpTab);
+      if (t.id === 'toggle-tx-filter-btn') { ui.txFilterOpen = !ui.txFilterOpen; return renderTransaksi(); }
+      if (t.id === 'tx-add-btn' || t.id === 'tx-empty-add-btn') return openTxModal();
+      if (t.id === 'inv-add-btn') return openInvModal();
+      if (t.id === 'edit-budget-quick-btn') return openSettingsModal(true);
+      if (t.id === 'export-csv-btn') return exportCSV([ui.currentMonth]);
+      if (t.id === 'report-csv-btn') return exportCSV(state.ui.reportMode === 'ytd' ? getLastNMonths(ui.currentMonth, 6) : [ui.currentMonth]);
+      if (t.id === 'print-report-btn') return window.print();
+      if (t.id === 'copy-report-btn') return copySummary();
+      if (t.dataset.editTx) return openTxModal(t.dataset.editTx);
+      if (t.dataset.deleteTx) {
+        const idx = state.transactions.findIndex(x => x.id === t.dataset.deleteTx);
+        if (idx !== -1) {
+          const [rem] = state.transactions.splice(idx, 1); renderAll();
+          callGas('deleteTransaction', rem.id, () => showToast('Transaksi dihapus', 'ok', () => {
+            state.transactions.splice(idx, 0, rem); renderAll(); callGas('saveTransaction', rem);
+          }));
+        }
+        return;
+      }
+      if (t.dataset.editInv) return openInvModal(t.dataset.editInv);
+      if (t.dataset.deleteInv) {
+        const idx = state.investments.findIndex(x => x.id === t.dataset.deleteInv);
+        if (idx !== -1) {
+          const [rem] = state.investments.splice(idx, 1); renderAll();
+          callGas('deleteInvestment', rem.id, () => showToast('Aset dihapus', 'ok', () => {
+            state.investments.splice(idx, 0, rem); renderAll(); callGas('saveInvestment', rem);
+          }));
+        }
+        return;
+      }
+      if (t.dataset.invFilter) { ui.invClassFilter = t.dataset.invFilter; return renderInvestasi(); }
+      if (t.dataset.reportMode) { state.ui.reportMode = t.dataset.reportMode; return renderLaporan(); }
+      if (t.dataset.ym) { ui.currentMonth = t.dataset.ym; renderAll(); }
+    });
+
+    document.querySelector('main').addEventListener('input', e => {
+      if (e.target.id === 'tx-search-input' || e.target.id === 'tx-search-input-m') {
+        const id = e.target.id, pos = e.target.selectionStart;
+        ui.txSearch = e.target.value; renderTransaksi();
+        const el = document.getElementById(id); if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+        return;
+      }
+      if (['sim-monthly','sim-rate','sim-years'].includes(e.target.id)) {
+        state.ui.simMonthly = Number(document.getElementById('sim-monthly').value);
+        state.ui.simRate = Number(document.getElementById('sim-rate').value);
+        state.ui.simYears = Number(document.getElementById('sim-years').value);
+        const p = buildProjection(getPortfolio(ui.ownerFilter).totalValue, state.ui.simMonthly, state.ui.simRate, state.ui.simYears);
+        document.getElementById('sim-m-out').textContent = formatIDR(state.ui.simMonthly);
+        document.getElementById('sim-r-out').textContent = `${state.ui.simRate}%`;
+        document.getElementById('sim-y-out').textContent = `${state.ui.simYears} thn`;
+        document.getElementById('sim-val-out').textContent = formatCompactIDR(p.finalVal);
+        document.getElementById('sim-gain-out').textContent = formatCompactIDR(p.finalGain);
+        document.getElementById('sim-chart-box').innerHTML = p.svg;
+      }
+    });
+
+    document.querySelector('main').addEventListener('change', e => {
+      if (e.target.id === 'tx-type-select' || e.target.id === 'tx-type-select-m') { ui.txTypeFilter = e.target.value; return renderTransaksi(); }
+      if (e.target.id === 'tx-cat-select' || e.target.id === 'tx-cat-select-m') { ui.txCategoryFilter = e.target.value; return renderTransaksi(); }
+      if (e.target.dataset.toggleRec) {
+        const rid = e.target.dataset.toggleRec, chk = e.target.checked;
+        state.checkedRecs[rid] = chk; renderAll();
+        callGas('toggleRecommendation', [rid, chk]);
+      }
+    });
+
+    const tip = document.getElementById('svg-tooltip');
+    document.querySelector('main').addEventListener('mousemove', e => {
+      const g = e.target.closest('.chart-hover');
+      if (!g) { tip.classList.add('hidden'); return; }
+      const d = JSON.parse(g.dataset.tip);
+      tip.innerHTML = `<div class="font-semibold">${esc(d.t)}</div><div class="row-between" style="gap:14px;"><span style="color:var(--chart-2)">Masuk</span><strong class="tabular">${d.inc}</strong></div><div class="row-between" style="gap:14px;"><span style="color:var(--chart-5)">Keluar</span><strong class="tabular">${d.exp}</strong></div><div class="row-between" style="gap:14px;border-top:1px solid var(--border-soft);padding-top:4px;margin-top:4px;"><span>Surplus</span><strong class="tabular">${d.net}</strong></div>`;
+      tip.style.left = Math.min(window.innerWidth - 190, e.clientX + 12) + 'px';
+      tip.style.top = Math.max(8, e.clientY - 90) + 'px';
+      tip.classList.remove('hidden');
+    });
+    document.querySelector('main').addEventListener('mouseleave', () => tip.classList.add('hidden'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalRoot.innerHTML) closeModal(); });
+
+    // Start!
+    try { if (!localStorage.getItem(STORAGE_KEY)) document.getElementById('loading-screen').classList.remove('hidden'); } catch (e) {}
+    syncFromCloud(false);
+  })();
+  </script>
+</body>
+</html>
