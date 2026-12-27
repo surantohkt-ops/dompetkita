@@ -765,8 +765,11 @@
       if (!apiUrl) {
         if (!hadCache) state = createLocalDemoState();
         document.getElementById('loading-screen').classList.add('hidden');
-        setSyncStatus('ok', 'Mode Lokal');
+        setSyncStatus('ok', 'Mode Demo');
         renderAll();
+        let skipped = false;
+        try { skipped = sessionStorage.getItem('dompetkita_onboarding_skip') === '1'; } catch (e) {}
+        if (!skipped) openOnboardingModal();
         return;
       }
 
@@ -1480,6 +1483,82 @@
     const modalRoot = document.getElementById('modal-root');
     const closeModal = () => { modalRoot.innerHTML = ''; };
 
+    function openOnboardingModal() {
+      modalRoot.innerHTML = `<div class="modal-backdrop" id="modal-bg"><div class="modal-panel" style="max-width:460px;">
+        <div class="sheet-handle only-mobile"></div>
+        <div class="modal-head">
+          <div class="row" style="gap:10px;">
+            <div class="brand-icon" style="width:32px;height:32px;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+              </svg>
+            </div>
+            <h3 class="h2">Selamat Datang di DompetKita</h3>
+          </div>
+          <button class="btn-icon" id="ob-close" aria-label="Tutup">✕</button>
+        </div>
+        <form id="ob-form" class="modal-body stack-sm">
+          <p class="text-sm text-muted" style="margin:0;">Hubungkan aplikasi ke <strong>Google Sheets pribadi</strong> Anda agar data keuangan suami &amp; istri tersimpan aman dan tersinkronisasi di kedua HP.</p>
+          <div class="subcard stack-xs text-xs">
+            <div><strong>Langkah singkat:</strong></div>
+            <div class="text-muted">1. Buka template Google Sheets &amp; buat salinan di Drive Anda.</div>
+            <div class="text-muted">2. <em>Ekstensi → Apps Script → Terapkan → Aplikasi web</em>.</div>
+            <div class="text-muted">3. Salin <strong>URL /exec</strong> lalu tempel di bawah ini:</div>
+          </div>
+          <div>
+            <label class="field-label">URL Web App Google Apps Script (/exec)</label>
+            <input type="url" id="ob-api-url" class="field-input" style="font-size:13px;" placeholder="https://script.google.com/macros/s/.../exec" required />
+            <div id="ob-err" class="text-xs text-danger hidden" style="margin-top:5px;"></div>
+          </div>
+          <button type="submit" id="ob-submit" class="btn btn-primary" style="width:100%;min-height:44px;">Hubungkan Google Sheets</button>
+          <button type="button" id="ob-demo" class="btn btn-secondary" style="width:100%;min-height:42px;">Coba Mode Demo Dulu</button>
+          <div class="text-xs text-muted text-center">URL disimpan privat hanya di perangkat ini. Setelah terhubung, buka <strong>Pengaturan → Salin Link Pasangan</strong> untuk menghubungkan HP pasangan.</div>
+        </form>
+      </div></div>`;
+
+      const skip = () => {
+        try { sessionStorage.setItem('dompetkita_onboarding_skip', '1'); } catch (e) {}
+        closeModal();
+      };
+      document.getElementById('ob-close').onclick = skip;
+      document.getElementById('ob-demo').onclick = skip;
+      document.getElementById('modal-bg').onclick = e => { if (e.target.id === 'modal-bg') skip(); };
+
+      document.getElementById('ob-form').onsubmit = async e => {
+        e.preventDefault();
+        const inp = document.getElementById('ob-api-url');
+        const errEl = document.getElementById('ob-err');
+        const btn = document.getElementById('ob-submit');
+        const u = inp.value.trim();
+        errEl.classList.add('hidden');
+        if (!u.startsWith('https://script.google.com/macros/s/')) {
+          errEl.textContent = 'URL harus diawali https://script.google.com/macros/s/ dan berakhiran /exec';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Memeriksa koneksi...';
+        try {
+          const r = await fetch(`${u}${u.includes('?') ? '&' : '?'}action=ping&t=${Date.now()}`, { redirect: 'follow', cache: 'no-store' });
+          const j = JSON.parse(await r.text());
+          if (!j.ok) throw new Error(j.error || 'API mengembalikan error');
+          try {
+            localStorage.setItem(API_URL_KEY, u);
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (err) {}
+          closeModal();
+          showToast('Berhasil terhubung ke Google Sheets!');
+          syncFromCloud(true);
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = 'Hubungkan Google Sheets';
+          errEl.textContent = 'Gagal terhubung. Pastikan akses deploy disetel "Siapa saja" dan link berakhiran /exec.';
+          errEl.classList.remove('hidden');
+        }
+      };
+    }
+
     function openTxModal(id = null) {
       const ex = id ? state.transactions.find(x => x.id === id) : null;
       const type = ex ? ex.type : 'expense';
@@ -1594,11 +1673,15 @@
                 ${state.sheetUrl ? `<a class="btn btn-secondary" href="${esc(state.sheetUrl)}" target="_blank" rel="noopener">Buka Sheets ↗</a>` : ''}
               </div>
             </div>
-            <div style="padding-top:6px;">
+            <div style="padding-top:6px;" class="stack-xs">
               <label class="field-label">URL API Google Apps Script (/exec)</label>
               <div class="row">
                 <input type="url" name="apiUrl" id="api-url-inp" class="field-input" style="font-size:12px;" value="${esc(getApiUrl())}" placeholder="https://script.google.com/macros/s/.../exec" />
                 <button type="button" class="btn btn-secondary shrink-0" id="test-api-btn">Tes</button>
+              </div>
+              <div class="row-between row-wrap" style="padding-top:4px;">
+                <span class="text-xs text-muted">Kirim link aktivasi ke HP pasangan agar langsung terhubung.</span>
+                <button type="button" class="btn btn-secondary" style="padding:6px 10px;font-size:11.5px;" id="copy-partner-link-btn">Salin Link Pasangan</button>
               </div>
             </div>
           </div>
@@ -1641,6 +1724,22 @@
           instBtn.classList.add('hidden');
         };
       }
+      document.getElementById('copy-partner-link-btn').onclick = () => {
+        const u = document.getElementById('api-url-inp').value.trim();
+        if (!u || !u.startsWith('https://script.google.com/macros/s/')) {
+          return showToast('Isi URL /exec Google Apps Script yang valid dulu', 'error');
+        }
+        const base = window.location.origin + window.location.pathname;
+        const link = `${base}#api=${u}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(
+            () => showToast('Link aktivasi pasangan disalin! Kirim lewat WA'),
+            () => prompt('Salin link aktivasi untuk pasangan:', link)
+          );
+        } else {
+          prompt('Salin link aktivasi untuk pasangan:', link);
+        }
+      };
       document.getElementById('test-api-btn').onclick = async () => {
         const u = document.getElementById('api-url-inp').value.trim();
         if (!u) return showToast('Isi URL API terlebih dahulu', 'error');
